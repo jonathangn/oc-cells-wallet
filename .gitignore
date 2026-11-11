@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+cypress/videos/
+cypress/screenshots/
+.vite/
+*.log
+.DS_Store
+.env*
