@@ -1,32 +1,68 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  Proyecto: cells-wallet — SPA open source de finanzas personales construida con Open Cells
+  (@open-cells/core, la versión open source de Cells publicada por BBVA) y Lit 3. Es portafolio
+  público de un desarrollador Front-end que se postula a un rol Cells (BBVA): debe parecerse a una
+  app bancaria real (login con OTP, cuentas, movimientos, transferencias) y demostrar buenas prácticas.
+  Usa los componentes de la librería hermana ../fin-elements, publicada como el paquete `fin-ui`
+  (tags con prefijo fin-); componentes propios de la app usan prefijo cw-. Open Cells no incluye
+  componentes de UI ni guía de temas: la UI sale de fin-ui.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+  Stack obligatorio:
+  - Open Cells: arranque con startApp (`mainNode` + `routes`, `appConfig` para configuración propia),
+    rutas en src/router/routes.js con enrutado por hash (#!/ruta), páginas en src/pages/<nombre>/
+    <nombre>-page.js, estado y comunicación entre páginas con channels y controllers
+    (@open-cells/page-controller / element-controller) y propiedades enlazadas (inbounds/outbounds),
+    sin globals. Rutas protegidas con el interceptor de Open Cells y su contexto
+    (updateInterceptorContext); el abandono de un flujo se detecta con el canal
+    __oc_intercepted_navigation.
+  - Lit 3 en JavaScript moderno (ES2022, ESM) con JSDoc. Sin TypeScript en el código fuente ni
+    decoradores (propiedades con `static properties`); los ejemplos de la documentación de Open Cells
+    están en TypeScript y se traducen a este estilo.
+  - Capa de datos separada (data managers en src/data/) contra una API simulada (JSON / mock);
+    las páginas y componentes nunca llaman a fetch directamente.
+  - Estilos con Sass y CSS custom properties, consumiendo los tokens --fin-* de fin-ui; tema claro y
+    oscuro con el atributo data-fin-theme y prefers-color-scheme; la app solo sobrescribe tokens.
+  - i18n desde el inicio (es y en) con @open-cells/localize (locales en JSON, función t con
+    respaldo `t(key) ?? texto`) y el adaptador fin-ui/open-cells; la app es dueña de la carga de
+    los recursos de idioma. Todo texto visible sale de claves de mensajes.
+  - Gestor de paquetes: pnpm (lockfile pnpm-lock.yaml). Node según .nvmrc.
+  - Pruebas unitarias: Vitest (API compatible con Jest).
+  - Pruebas E2E: Cypress con escenarios BDD en Gherkin (cucumber preprocessor) para los flujos críticos.
+  - Calidad: ESLint + Prettier, Conventional Commits.
+  - CI: GitHub Actions (lint, unit, E2E headless y build en cada PR; deploy a GitHub Pages en main).
+  - Flujo de ramas Gitflow: main, develop, feature/*, release/*, hotfix/*.
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+  Restricciones de dominio:
+  - Datos ficticios únicamente; nunca datos reales ni integración con bancos reales.
+  - Montos y fechas con Intl (es-CO, COP por defecto). Saldos y números de cuenta enmascarados por defecto.
+  - Accesibilidad WCAG 2.1 AA y diseño responsive (mobile first).
+
+  Idioma: artefactos de OpenSpec en español; código, commits y README en inglés.
+
+rules:
+  proposal:
+    - Indicar siempre qué queda fuera de alcance
+    - Relacionar el cambio con al menos un requisito de la oferta (Cells, ES6, Web Components, Sass, testing unitario/E2E, BDD, CI, Gitflow)
+  specs:
+    - Escenarios en formato Given/When/Then; los de flujos críticos deben poder copiarse a archivos .feature de Cypress
+    - Especificar rutas, estados de carga/error/vacío y comportamiento de accesibilidad de cada página
+    - Especificar claves de mensajes i18n, comportamiento en tema claro y oscuro y qué canales publica y consume cada página
+  design:
+    - Documentar qué responsabilidades van en página, data manager y channel
+    - Justificar cualquier desviación del stack obligatorio
+  tasks:
+    - Tareas de máximo 2 horas cada una
+    - Cada página incluye tareas de pruebas unitarias; cada flujo crítico, su .feature y steps de Cypress
+    - La última tarea de cada cambio verifica lint, pruebas unitarias, E2E y build en verde
+
+operations:
+  apply:
+    guidance:
+      - Trabajar en una rama feature/<nombre-del-cambio> creada desde develop
+      - Si falta un componente en fin-ui, registrarlo como dependencia en design.md en lugar de duplicarlo
+      - No añadir dependencias de runtime sin justificarlas en design.md
+  archive:
+    guidance:
+      - Resumir lo entregado y las pruebas que lo cubren antes de archivar
