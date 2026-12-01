@@ -1,0 +1,19 @@
+# language: es
+Característica: Accesibilidad y diseño responsive
+
+  Antecedentes:
+    Dado que la aplicación está servida
+
+  Escenario: Home en tema claro
+    Cuando visito la ruta raíz
+    Y activo el tema claro
+    Entonces la página no tiene violaciones graves de accesibilidad
+
+  Escenario: Home en tema oscuro
+    Cuando visito la ruta raíz
+    Y activo el tema oscuro
+    Entonces la página no tiene violaciones graves de accesibilidad
+
+  Escenario: Ancho móvil de 320 px
+    Cuando visito la ruta raíz con un viewport de 320 px
+    Entonces no hay desplazamiento horizontal
