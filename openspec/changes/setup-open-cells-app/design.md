@@ -49,6 +49,7 @@ cypress/e2e/features/*.feature, cypress/support/step_definitions/
 15. **Calidad** igual que en fin-elements: ESLint flat con `eslint-plugin-lit` y `eslint-plugin-wc`, Prettier, commitlint y husky con lint-staged, todo en `devDependencies`.
 16. **Dependencias de runtime** (todas justificadas): `lit`, paquetes de Open Cells (el framework), `fin-elements` (la librería propia) y `msw` (API simulada en la demo).
 17. **Nombre del paquete de la librería.** La planificación inicial lo llamaba `fin-ui`, pero fin-elements se publicó como el paquete `fin-elements`: los imports son `fin-elements`, `fin-elements/open-cells`, `fin-elements/locales.json`, `fin-elements/tokens.css` y `fin-elements/fin-<componente>`, y las claves de textos usan el prefijo `fin-elements.`. Los tags y eventos siguen con el prefijo `fin-`.
+18. **Navegación programática sin tocar el router.** `navigate()` solo actúa cuando la transición anterior terminó (el router limpia su guarda al recibir `template-transition-end`). Las pruebas E2E esperan a que la plantilla de la página tenga `state="active"` antes de navegar; no se modifica `isNavigationInProgress` ni se reemplaza `Router.go`, para no interferir con el interceptor del que dependen `add-otp-login` y `add-transfer-flow`.
 
 ## Risks / Trade-offs
 
