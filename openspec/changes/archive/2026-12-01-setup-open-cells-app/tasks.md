@@ -50,6 +50,13 @@
 - [x] 7.3 Escribir `README.md` en inglés (preparación con fin-elements hermano, scripts, estructura, tema e idioma, API simulada y escenarios, BDD, Gitflow, Conventional Commits, activar Pages con fuente "GitHub Actions"); verificar siguiendo el README en un checkout limpio sin pasos no documentados
 - [ ] 7.4 Verificación final: ejecutar `pnpm run lint`, `pnpm run format:check`, `pnpm test`, `pnpm run build` y `pnpm run e2e`; verificar que todo termina en verde localmente y en GitHub Actions
 
+## Estado al archivar (2026-12-01)
+
+- Verificación local en verde: `pnpm run lint`, `pnpm run format:check`, `pnpm test` (49 pruebas en 16 archivos), `pnpm run build`, `pnpm run e2e` (9 escenarios) y `openspec validate --strict`.
+- Build bajo subruta (`VITE_BASE=/cells-wallet/`) verificado: el service worker de MSW se registra con ese alcance e intercepta `GET /api/v1/health`.
+- 7.4 queda **pendiente**: GitHub Actions no se ha ejecutado porque el repositorio aún no tiene remoto; los workflows pasan `actionlint`.
+- Cypress no arranca con el prefijo `XDG_RUNTIME_DIR` (Electron no encuentra la pantalla Wayland); se ejecuta sin él.
+
 ## Workflow follow-up
 
 - Verificación manual: habilitar GitHub Pages (fuente GitHub Actions), confirmar el nombre del repositorio y proteger `main` y `develop`.
