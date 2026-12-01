@@ -1,0 +1,14 @@
+.agents/
+.claude/
+.dsh/
+openspec/
+AGENTS.md
+CLAUDE.md
+dist/
+coverage/
+node_modules/
+pnpm-lock.yaml
+public/mockServiceWorker.js
+public/locales/
+cypress/videos/
+cypress/screenshots/

@@ -1,6 +1,7 @@
 node_modules/
 dist/
 coverage/
+public/locales/
 cypress/videos/
 cypress/screenshots/
 .vite/
