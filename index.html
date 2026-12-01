@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Cells Wallet</title>
+    <script>
+      (function () {
+        try {
+          var theme = window.localStorage.getItem('cw:theme');
+          var root = document.documentElement;
+          if (theme === 'dark' || theme === 'light') {
+            root.setAttribute('data-fin-theme', theme);
+          } else {
+            root.removeAttribute('data-fin-theme');
+          }
+        } catch (error) {
+          document.documentElement.removeAttribute('data-fin-theme');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="cw-skip-link" href="#app-content">Saltar al contenido</a>
+    <cw-app-header></cw-app-header>
+    <main id="app-content" tabindex="-1">
+      <p id="app-loading" role="status">Cargando la aplicación…</p>
+    </main>
+    <div
+      id="cw-announcer"
+      class="visually-hidden"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
