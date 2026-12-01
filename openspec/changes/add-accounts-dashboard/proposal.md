@@ -27,7 +27,7 @@ Tras entrar, lo primero que una persona espera de una app bancaria es ver sus cu
 - Código nuevo: `src/pages/home/` (dashboard), `src/pages/account-detail/`, `src/components/cw-transaction-detail/`, `src/data/accounts-manager.js` y `transactions-manager.js`, `src/mocks/handlers/accounts.js`, fixtures de cuentas y movimientos, claves `cw.accounts.*`, `cw.account-detail.*`, `cw.transaction-detail.*` y `cw.category.*`, y `cypress/e2e/features/accounts.feature`.
 - Modifica: `src/router/routes.js` (ruta `account-detail` privada) y la página `home` (dashboard).
 - Sin dependencias de runtime nuevas.
-- Depende de `add-otp-login` (sesión, rutas privadas, recursos protegidos) y de `fin-account-card` y `fin-transaction-list` de fin-ui (`add-core-components` y `add-flow-components`).
+- Depende de `add-otp-login` (sesión, rutas privadas, recursos protegidos) y de `fin-account-card` y `fin-transaction-list` de fin-elements (`add-core-components` y `add-flow-components`).
 - Requisitos de la oferta cubiertos: Cells (canales, controllers, parámetros de ruta), Web Components, Sass, testing unitario y E2E, BDD, accesibilidad.
 
 ## Fuera de alcance

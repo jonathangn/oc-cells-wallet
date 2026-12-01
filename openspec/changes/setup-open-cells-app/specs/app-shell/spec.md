@@ -58,10 +58,10 @@ El documento SHALL incluir un enlace de salto al contenido, landmarks `header` y
 - **THEN** no hay desplazamiento horizontal
 
 ### Requirement: Configuración de la aplicación
-La app SHALL centralizar su configuración en `appConfig` (idioma por defecto, formato regional `es-CO`/COP, URL base de la API, escenarios de simulación), accesible mediante `getConfig`, y MUST aplicar el formato regional a los componentes de fin-ui.
+La app SHALL centralizar su configuración en `appConfig` (idioma por defecto, formato regional `es-CO`/COP, URL base de la API, escenarios de simulación), accesible mediante `getConfig`, y MUST aplicar el formato regional a los componentes de fin-elements.
 
 #### Scenario: Formato regional
-- **WHEN** un componente de fin-ui formatea un monto sin propiedades de locale
+- **WHEN** un componente de fin-elements formatea un monto sin propiedades de locale
 - **THEN** usa `es-CO` y COP según la configuración de la app
 
 ### Requirement: Comunicación entre páginas por canales

@@ -41,7 +41,7 @@ El diálogo SHALL cerrarse con el botón, con Escape y al hacer clic fuera, y al
 - **THEN** el foco permanece dentro del diálogo
 
 ### Requirement: Apariencia tematizable y responsive
-El diálogo SHALL usar solo tokens de fin-ui, cumplir contraste AA en tema claro y oscuro, ocupar el ancho completo con margen en móvil y no producir desplazamiento horizontal desde 320 px.
+El diálogo SHALL usar solo tokens de fin-elements, cumplir contraste AA en tema claro y oscuro, ocupar el ancho completo con margen en móvil y no producir desplazamiento horizontal desde 320 px.
 
 #### Scenario: Tema oscuro
 - **GIVEN** `data-fin-theme="dark"`

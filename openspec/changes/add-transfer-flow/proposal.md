@@ -29,7 +29,7 @@ La transferencia es el segundo flujo crítico del wallet y el que reúne todo lo
 - Código nuevo: `src/pages/transfer/`, `src/pages/transfer/transfer-flow.js`, `src/components/cw-confirm-dialog/`, `src/shared/leave-guard.js`, `src/data/beneficiaries-manager.js` y `transfers-manager.js`, `src/mocks/handlers/transfers.js`, fixtures de beneficiarios, claves `cw.transfer.*` y `cw.leave-confirm.*`, y `cypress/e2e/features/transfer.feature`.
 - Modifica: `src/router/routes.js` (ruta `transfer` privada), el interceptor de `main.js` (consulta de guardas de salida), `http-client` (cabeceras personalizadas) y las páginas `home` y `account-detail` (enlace de entrada).
 - Sin dependencias de runtime nuevas.
-- Depende de `add-accounts-dashboard` (cuentas, `ch-selected-account`, invalidación de caché) y de `fin-stepper`, `fin-amount-input`, `fin-select`, `fin-input`, `fin-button` y `fin-alert` de fin-ui.
+- Depende de `add-accounts-dashboard` (cuentas, `ch-selected-account`, invalidación de caché) y de `fin-stepper`, `fin-amount-input`, `fin-select`, `fin-input`, `fin-button` y `fin-alert` de fin-elements.
 - Requisitos de la oferta cubiertos: Cells (interceptor, canales, controllers), Web Components, testing unitario y E2E, BDD, accesibilidad.
 
 ## Fuera de alcance

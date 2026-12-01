@@ -52,7 +52,7 @@ El repositorio SHALL rechazar mensajes de commit que no sigan Conventional Commi
 - **THEN** el commit se acepta
 
 ### Requirement: CI en cada pull request
-GitHub Actions SHALL ejecutar lint, formato, pruebas unitarias, build y pruebas E2E headless en cada pull request hacia `develop` y `main`, con fin-ui disponible en el entorno, y un fallo en cualquier paso MUST marcar el check como fallido.
+GitHub Actions SHALL ejecutar lint, formato, pruebas unitarias, build y pruebas E2E headless en cada pull request hacia `develop` y `main`, con fin-elements disponible en el entorno, y un fallo en cualquier paso MUST marcar el check como fallido.
 
 #### Scenario: PR con prueba E2E rota
 - **WHEN** se abre un pull request con un escenario E2E fallido
@@ -73,8 +73,8 @@ GitHub Actions SHALL construir y publicar la app en GitHub Pages en cada push a 
 - **WHEN** se hace push a `feature/*`
 - **THEN** no se ejecuta ningún deploy
 
-### Requirement: Dependencia local de fin-ui
-El proyecto SHALL consumir `fin-ui` desde el repositorio hermano mediante un enlace local y documentar cómo prepararlo, y el CI MUST construir fin-ui antes de instalar y probar la app.
+### Requirement: Dependencia local de fin-elements
+El proyecto SHALL consumir `fin-elements` desde el repositorio hermano mediante un enlace local y documentar cómo prepararlo, y el CI MUST construir fin-elements antes de instalar y probar la app.
 
 #### Scenario: Entorno limpio
 - **WHEN** una persona sigue el README con ambos repositorios clonados lado a lado

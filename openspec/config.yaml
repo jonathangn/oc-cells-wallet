@@ -5,9 +5,9 @@ context: |
   (@open-cells/core, la versión open source de Cells publicada por BBVA) y Lit 3. Es portafolio
   público de un desarrollador Front-end que se postula a un rol Cells (BBVA): debe parecerse a una
   app bancaria real (login con OTP, cuentas, movimientos, transferencias) y demostrar buenas prácticas.
-  Usa los componentes de la librería hermana ../fin-elements, publicada como el paquete `fin-ui`
+  Usa los componentes de la librería hermana ../fin-elements, publicada como el paquete `fin-elements`
   (tags con prefijo fin-); componentes propios de la app usan prefijo cw-. Open Cells no incluye
-  componentes de UI ni guía de temas: la UI sale de fin-ui.
+  componentes de UI ni guía de temas: la UI sale de fin-elements.
 
   Stack obligatorio:
   - Open Cells: arranque con startApp (`mainNode` + `routes`, `appConfig` para configuración propia),
@@ -22,10 +22,10 @@ context: |
     están en TypeScript y se traducen a este estilo.
   - Capa de datos separada (data managers en src/data/) contra una API simulada (JSON / mock);
     las páginas y componentes nunca llaman a fetch directamente.
-  - Estilos con Sass y CSS custom properties, consumiendo los tokens --fin-* de fin-ui; tema claro y
+  - Estilos con Sass y CSS custom properties, consumiendo los tokens --fin-* de fin-elements; tema claro y
     oscuro con el atributo data-fin-theme y prefers-color-scheme; la app solo sobrescribe tokens.
   - i18n desde el inicio (es y en) con @open-cells/localize (locales en JSON, función t con
-    respaldo `t(key) ?? texto`) y el adaptador fin-ui/open-cells; la app es dueña de la carga de
+    respaldo `t(key) ?? texto`) y el adaptador fin-elements/open-cells; la app es dueña de la carga de
     los recursos de idioma. Todo texto visible sale de claves de mensajes.
   - Gestor de paquetes: pnpm (lockfile pnpm-lock.yaml). Node según .nvmrc.
   - Pruebas unitarias: Vitest (API compatible con Jest).
@@ -61,7 +61,7 @@ operations:
   apply:
     guidance:
       - Trabajar en una rama feature/<nombre-del-cambio> creada desde develop
-      - Si falta un componente en fin-ui, registrarlo como dependencia en design.md en lugar de duplicarlo
+      - Si falta un componente en fin-elements, registrarlo como dependencia en design.md en lugar de duplicarlo
       - No añadir dependencias de runtime sin justificarlas en design.md
   archive:
     guidance:

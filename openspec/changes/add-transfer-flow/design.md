@@ -2,7 +2,7 @@
 
 ## Context
 
-Se apoya en `add-accounts-dashboard` (data managers con caché invalidable, canal `ch-selected-account`, `cw-transaction-detail` como referencia de diálogo nativo), `add-otp-login` (interceptor de rutas en `main.js`, sesión, registro de limpieza) y `setup-open-cells-app` (`CwPage`, `announcer`, `http-client`). fin-ui aporta `fin-stepper` (controlado, con región `aria-live`), `fin-amount-input`, `fin-select` (con `<optgroup>` por slot), `fin-input`, `fin-button` y `fin-alert`. Según la documentación de Open Cells, una navegación interceptada se publica en el canal privado `__oc_intercepted_navigation` con `from` y `to`, y el interceptor también atrapa el botón atrás. Motivación y alcance: ver `proposal.md`; requisitos: ver `specs/`.
+Se apoya en `add-accounts-dashboard` (data managers con caché invalidable, canal `ch-selected-account`, `cw-transaction-detail` como referencia de diálogo nativo), `add-otp-login` (interceptor de rutas en `main.js`, sesión, registro de limpieza) y `setup-open-cells-app` (`CwPage`, `announcer`, `http-client`). fin-elements aporta `fin-stepper` (controlado, con región `aria-live`), `fin-amount-input`, `fin-select` (con `<optgroup>` por slot), `fin-input`, `fin-button` y `fin-alert`. Según la documentación de Open Cells, una navegación interceptada se publica en el canal privado `__oc_intercepted_navigation` con `from` y `to`, y el interceptor también atrapa el botón atrás. Motivación y alcance: ver `proposal.md`; requisitos: ver `specs/`.
 
 ## Goals / Non-Goals
 
@@ -38,7 +38,7 @@ cypress/e2e/features/transfer.feature
 10. **`beforeunload` solo con guarda activa**: se registra al activar la guarda y se retira al liberarla o al completar la transferencia; el navegador muestra su aviso genérico (el texto no es personalizable).
 11. **El borrador no se persiste.** Vive en la instancia de la página (y en el `transfer-flow`), no en canales ni almacenamiento, porque contiene datos de una operación financiera; se pierde al recargar o al cerrar sesión (que además destruye la página por la limpieza de sesión).
 12. **Resultado como vista, no como cuarto paso.** El stepper tiene 3 pasos; el resultado reemplaza el contenido y oculta el stepper, con foco en su título. "Hacer otra transferencia" reinicia el flujo y la guarda.
-13. **Foco por paso.** Al cambiar de paso se enfoca el `h2` (con `tabindex="-1"`) y el stepper anuncia "Paso N de 3"; el lector puede leer el título dos veces, algo que se valida manualmente. `fin-stepper` no gestiona foco (documentado en fin-ui).
+13. **Foco por paso.** Al cambiar de paso se enfoca el `h2` (con `tabindex="-1"`) y el stepper anuncia "Paso N de 3"; el lector puede leer el título dos veces, algo que se valida manualmente. `fin-stepper` no gestiona foco (documentado en fin-elements).
 14. **Selector de destino con `fin-select` y `<optgroup>`**: "Mis cuentas" y "Beneficiarios", con el texto "nombre · número enmascarado". Alternativa descartada: dos controles separados, que alargan el paso sin aportar claridad.
 15. **Mutación del estado del simulador.** El handler de transferencias modifica los saldos y añade movimientos en memoria, usando las mismas estructuras que los handlers de cuentas; el reinicio de `resetMockState()` lo limpia en pruebas. Al terminar con éxito, `transfersManager` invalida las cachés de cuentas y movimientos, así el dashboard muestra datos nuevos al volver.
 16. **`http-client`** admite cabeceras personalizadas por solicitud (necesario para `Idempotency-Key`) sin cambiar los demás usos.

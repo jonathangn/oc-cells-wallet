@@ -2,7 +2,7 @@
 
 ## Context
 
-Se apoya en `setup-open-cells-app` (rutas por hash, `CwPage`, `http-client`, data managers, MSW con escenarios, i18n, tema, canal `ch-preferences`, Cypress con Gherkin) y en fin-ui (`fin-otp-input`, `fin-input`, `fin-button`, `fin-alert`). La documentación de Open Cells define el interceptor como una función en `startApp` que recibe `navigation` y `ctx` y devuelve `{ intercept, redirect }`; las navegaciones canceladas se publican en `__oc_intercepted_navigation`. Motivación y alcance: ver `proposal.md`; requisitos: ver `specs/`.
+Se apoya en `setup-open-cells-app` (rutas por hash, `CwPage`, `http-client`, data managers, MSW con escenarios, i18n, tema, canal `ch-preferences`, Cypress con Gherkin) y en fin-elements (`fin-otp-input`, `fin-input`, `fin-button`, `fin-alert`). La documentación de Open Cells define el interceptor como una función en `startApp` que recibe `navigation` y `ctx` y devuelve `{ intercept, redirect }`; las navegaciones canceladas se publican en `__oc_intercepted_navigation`. Motivación y alcance: ver `proposal.md`; requisitos: ver `specs/`.
 
 ## Goals / Non-Goals
 

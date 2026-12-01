@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Permitir elegir tema (claro, oscuro, sistema) e idioma (es, en), recordarlos entre visitas y aplicarlos a toda la app y a los componentes de fin-ui sin parpadeo ni textos sin traducir.
+Permitir elegir tema (claro, oscuro, sistema) e idioma (es, en), recordarlos entre visitas y aplicarlos a toda la app y a los componentes de fin-elements sin parpadeo ni textos sin traducir.
 
 ## ADDED Requirements
 
@@ -11,7 +11,7 @@ El encabezado SHALL ofrecer un control para elegir tema "claro", "oscuro" o "sis
 
 #### Scenario: Elegir tema oscuro
 - **WHEN** la persona elige "oscuro"
-- **THEN** `<html>` recibe `data-fin-theme="dark"` y los tokens de fin-ui adoptan el tema oscuro
+- **THEN** `<html>` recibe `data-fin-theme="dark"` y los tokens de fin-elements adoptan el tema oscuro
 
 #### Scenario: Tema sistema
 - **GIVEN** la preferencia "sistema" y un navegador con preferencia de color oscura
@@ -27,11 +27,11 @@ La app SHALL aplicar el tema guardado antes del primer pintado, con un script in
 - **THEN** `data-fin-theme="dark"` está presente antes de que se ejecute el módulo principal
 
 ### Requirement: Selector de idioma
-El encabezado SHALL ofrecer un control para elegir español o inglés; al cambiarlo, `<html lang>` MUST actualizarse y todos los textos de la app y de fin-ui se muestran en el nuevo idioma sin recargar.
+El encabezado SHALL ofrecer un control para elegir español o inglés; al cambiarlo, `<html lang>` MUST actualizarse y todos los textos de la app y de fin-elements se muestran en el nuevo idioma sin recargar.
 
 #### Scenario: Cambiar a inglés
 - **WHEN** la persona elige "English"
-- **THEN** `<html lang>` es "en", el título y el texto de bienvenida de `home` están en inglés y los controles de fin-ui usan sus mensajes en inglés
+- **THEN** `<html lang>` es "en", el título y el texto de bienvenida de `home` están en inglés y los controles de fin-elements usan sus mensajes en inglés
 
 ### Requirement: Idioma inicial
 El idioma inicial SHALL ser el guardado; si no hay, el idioma base de `navigator.language` si es es o en; en otro caso, español.
@@ -55,7 +55,7 @@ Las preferencias SHALL guardarse en el almacenamiento local, y si el almacenamie
 - **THEN** el tema se aplica durante la sesión y no se muestra ningún error
 
 ### Requirement: Catálogo de textos único
-El build SHALL generar un único `locales.json` que combine los textos de la app (claves `cw.*`) y los de fin-ui (claves `fin-ui.*`) para `es` y `en`, y una prueba MUST verificar que ambos idiomas tienen las mismas claves.
+El build SHALL generar un único `locales.json` que combine los textos de la app (claves `cw.*`) y los de fin-elements (claves `fin-elements.*`) para `es` y `en`, y una prueba MUST verificar que ambos idiomas tienen las mismas claves.
 
 #### Scenario: Paridad de claves
 - **WHEN** se ejecuta la prueba de paridad

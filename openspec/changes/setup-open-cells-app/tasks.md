@@ -2,7 +2,7 @@
 
 ## 1. Proyecto base
 
-- [ ] 1.1 Crear rama `feature/setup-open-cells-app` desde `develop`; crear `package.json` (name `cells-wallet`, type module, `engines` según `.nvmrc`, dependencias de runtime justificadas en el design) y `pnpm-workspace.yaml` si hace falta aprobar scripts de instalación; verificar con `pnpm install` sin errores y que `fin-ui` resuelve vía `link:../fin-elements`
+- [ ] 1.1 Crear rama `feature/setup-open-cells-app` desde `develop`; crear `package.json` (name `cells-wallet`, type module, `engines` según `.nvmrc`, dependencias de runtime justificadas en el design) y `pnpm-workspace.yaml` si hace falta aprobar scripts de instalación; verificar con `pnpm install` sin errores y que `fin-elements` resuelve vía `link:../fin-elements`
 - [ ] 1.2 Crear `vite.config.js` (base desde `VITE_BASE`, alias, `BASE_URL` para el service worker, versión de `package.json` expuesta al build) e `index.html` con landmarks, enlace de salto y `<main id="app-content">`; verificar que `pnpm run dev` sirve la página sin errores en consola
 - [ ] 1.3 Configurar ESLint (flat config con plugins lit y wc, JSDoc, regla `no-restricted-globals` para `fetch` fuera de `src/data/` y `src/mocks/`), Prettier respetando `.editorconfig`, scripts `lint`, `format`, `format:check`; verificar que lint falla con un `fetch` en una página de prueba y pasa al revertirlo
 - [ ] 1.4 Configurar commitlint y husky (`commit-msg`, `pre-commit` con lint-staged); verificar que "cambios varios" se rechaza y "chore: add eslint config" se acepta
@@ -20,10 +20,10 @@
 ## 3. Preferencias: tema e idioma (app-preferences)
 
 - [ ] 3.1 Implementar `shared/theme.js` (claro, oscuro, sistema; `data-fin-theme`; publicación en `ch-preferences`) y el script inline anti-parpadeo en `index.html`; verificar con pruebas unitarias de cada modo, de "sistema" sin atributo y de almacenamiento bloqueado
-- [ ] 3.2 Crear `src/locales/es.json` y `en.json` (claves `cw.*`), `scripts/build-locales.js` que los fusiona con el catálogo de fin-ui, y la prueba de paridad de claves; verificar que el script genera `public/locales/locales.json` y que la prueba falla al quitar una clave
-- [ ] 3.3 Implementar `shared/i18n.js` (`setUrl`, carga previa de recursos, idioma inicial, `setLang`, adaptador `fin-ui/open-cells`, respaldo en español si falla la carga) y el estado de carga accesible en `main.js`; verificar con pruebas unitarias de idioma inicial (`fr-FR`, `en-US`, guardado), cambio de idioma y fallo de carga
+- [ ] 3.2 Crear `src/locales/es.json` y `en.json` (claves `cw.*`), `scripts/build-locales.js` que los fusiona con el catálogo de fin-elements, y la prueba de paridad de claves; verificar que el script genera `public/locales/locales.json` y que la prueba falla al quitar una clave
+- [ ] 3.3 Implementar `shared/i18n.js` (`setUrl`, carga previa de recursos, idioma inicial, `setLang`, adaptador `fin-elements/open-cells`, respaldo en español si falla la carga) y el estado de carga accesible en `main.js`; verificar con pruebas unitarias de idioma inicial (`fr-FR`, `en-US`, guardado), cambio de idioma y fallo de carga
 - [ ] 3.4 Implementar `cw-app-header` con los selectores de tema e idioma (`fin-select`/`fin-button`), región `aria-live` y textos traducidos; verificar con pruebas unitarias de cambio de tema e idioma, nombre accesible y anuncio del cambio
-- [ ] 3.5 Aplicar el formato regional de `appConfig` a fin-ui con `setFormatDefaults`; verificar con una prueba unitaria de que un monto de fin-ui usa es-CO/COP
+- [ ] 3.5 Aplicar el formato regional de `appConfig` a fin-elements con `setFormatDefaults`; verificar con una prueba unitaria de que un monto de fin-elements usa es-CO/COP
 
 ## 4. Capa de datos y API simulada (mock-api)
 
@@ -45,7 +45,7 @@
 
 ## 7. CI/CD y documentación
 
-- [ ] 7.1 Crear `.github/workflows/ci.yml` (PR a `develop` y `main`: checkout de fin-elements hermano y build de fin-ui, `pnpm install --frozen-lockfile`, lint, format:check, test, build, E2E headless) con `node-version-file: .nvmrc` y caché de Cypress; verificar con `actionlint` o ejecutando el workflow en un PR de prueba
+- [ ] 7.1 Crear `.github/workflows/ci.yml` (PR a `develop` y `main`: checkout de fin-elements hermano y build de fin-elements, `pnpm install --frozen-lockfile`, lint, format:check, test, build, E2E headless) con `node-version-file: .nvmrc` y caché de Cypress; verificar con `actionlint` o ejecutando el workflow en un PR de prueba
 - [ ] 7.2 Crear `.github/workflows/deploy-pages.yml` (push a `main`, `VITE_BASE`, permisos mínimos, `upload-pages-artifact` y `deploy-pages`); verificar con `actionlint` y que el disparador excluye `feature/*`
 - [ ] 7.3 Escribir `README.md` en inglés (preparación con fin-elements hermano, scripts, estructura, tema e idioma, API simulada y escenarios, BDD, Gitflow, Conventional Commits, activar Pages con fuente "GitHub Actions"); verificar siguiendo el README en un checkout limpio sin pasos no documentados
 - [ ] 7.4 Verificación final: ejecutar `pnpm run lint`, `pnpm run format:check`, `pnpm test`, `pnpm run build` y `pnpm run e2e`; verificar que todo termina en verde localmente y en GitHub Actions

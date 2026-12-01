@@ -27,7 +27,7 @@ Una app bancaria empieza con acceso seguro: el login con OTP es el primer flujo 
 - Código nuevo: `src/pages/login/`, `src/shared/session.js`, `src/data/auth-manager.js`, `src/mocks/handlers/auth.js`, fixtures de usuario ficticio, claves `cw.login.*` y `cw.session.*` en `es.json` y `en.json`, y `cypress/e2e/features/login.feature`.
 - Modifica: `src/main.js` (interceptor y restauración de sesión), `src/router/routes.js` (ruta `login` pública y `home` privada), `cw-app-header` y la página `home`.
 - Sin dependencias de runtime nuevas.
-- Depende de `setup-open-cells-app` y de `fin-otp-input`, `fin-input`, `fin-button` y `fin-alert` de fin-ui (`add-foundation` y `add-flow-components`).
+- Depende de `setup-open-cells-app` y de `fin-otp-input`, `fin-input`, `fin-button` y `fin-alert` de fin-elements (`add-foundation` y `add-flow-components`).
 - Requisitos de la oferta cubiertos: Cells (interceptor, controllers, canales), Web Components, testing unitario y E2E, BDD, accesibilidad.
 
 ## Fuera de alcance
