@@ -26,7 +26,8 @@ jobs:
       - name: Checkout fin-elements
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.repository_owner }}/fin-elements
+          repository: ${{ github.repository_owner }}/oc-fin-elements
+          ref: main
           path: fin-elements
 
       - name: Setup pnpm

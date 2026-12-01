@@ -21,7 +21,9 @@ jobs:
       - name: Checkout fin-elements
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.repository_owner }}/fin-elements
+          repository: ${{ github.repository_owner }}/oc-fin-elements
+          # Test against the same Gitflow branch of the library as this PR targets.
+          ref: ${{ github.base_ref == 'main' && 'main' || 'develop' }}
           path: fin-elements
 
       - name: Setup pnpm

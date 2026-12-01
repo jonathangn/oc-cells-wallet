@@ -2,7 +2,7 @@
 
 Open source personal-finance SPA built with [Open Cells](https://github.com/open-cells/core)
 (`@open-cells/core`, BBVA's open source Cells framework) and Lit 3. It uses the sibling
-[`fin-elements`](https://github.com/open-cells/fin-elements) component library for all UI
+[`fin-elements`](https://github.com/jonathangn/oc-fin-elements) component library for all UI
 primitives and keeps application-specific components under the `cw-` prefix.
 
 The app is a public portfolio project: it behaves like a small banking app (OTP login,
@@ -13,7 +13,8 @@ spec-driven front-end work.
 
 - Node.js 24 (see `.nvmrc`)
 - pnpm 12
-- The `fin-elements` repository cloned **next to** this one:
+- The `fin-elements` repository ([`oc-fin-elements`](https://github.com/jonathangn/oc-fin-elements))
+  cloned **next to** this one, in a folder named `fin-elements`:
 
 ```text
 projects/
@@ -27,6 +28,10 @@ projects/
 ## Getting started
 
 ```bash
+# 0. Clone both repositories side by side
+git clone https://github.com/jonathangn/oc-fin-elements.git fin-elements
+git clone https://github.com/jonathangn/oc-cells-wallet.git cells-wallet
+
 # 1. Build the component library
 cd ../fin-elements
 pnpm install
@@ -140,13 +145,15 @@ runs commitlint on `commit-msg` and lint-staged on `pre-commit`.
 ## Continuous integration and Pages
 
 `.github/workflows/ci.yml` runs lint, format check, unit tests, build and E2E on every pull
-request into `develop` or `main`. It checks out `fin-elements` as a sibling repository and
-builds it before installing this app.
+request into `develop` or `main`. It checks out `oc-fin-elements` into a sibling `fin-elements`
+folder (its `develop` branch, or `main` for pull requests into `main`) and builds it before
+installing this app.
 
 `.github/workflows/deploy-pages.yml` builds and publishes the app on every push to `main`, using
 `VITE_BASE=/<repository-name>/` and hash routing. To enable it:
 
-1. Push the repository to GitHub.
+1. Push the repository to GitHub. The live demo is served at
+   `https://jonathangn.github.io/oc-cells-wallet/`.
 2. Open **Settings → Pages** and set **Source** to **GitHub Actions**.
 3. Protect `main` and `develop`, since CI runs on pull requests into both.
 
