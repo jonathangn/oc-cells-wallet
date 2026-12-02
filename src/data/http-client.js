@@ -3,6 +3,49 @@ import { DataError } from './errors.js';
 
 export const DEFAULT_TIMEOUT_MS = 10000;
 
+/** @type {{getToken: () => string|null, onUnauthorized: (details: Record<string, unknown>) => void}} */
+let authHooks = {
+  getToken: () => null,
+  onUnauthorized: () => {},
+};
+
+/**
+ * Installs the token provider and the unauthorized handler. Wired from main.js
+ * so the data layer does not depend on the session module.
+ *
+ * @param {{getToken?: () => string|null, onUnauthorized?: (details: Record<string, unknown>) => void}} hooks
+ * @returns {void}
+ */
+export function setAuthHooks(hooks = {}) {
+  authHooks = { ...authHooks, ...hooks };
+}
+
+/**
+ * Restores the default hooks; used by tests.
+ *
+ * @returns {void}
+ */
+export function resetAuthHooks() {
+  authHooks = {
+    getToken: () => null,
+    onUnauthorized: () => {},
+  };
+}
+
+/**
+ * Reads an error body without assuming JSON.
+ *
+ * @param {Response} response
+ * @returns {Promise<Record<string, unknown>|null>}
+ */
+async function readErrorDetails(response) {
+  try {
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Joins a path with the API base URL so the request works under a Pages subpath.
  *
@@ -51,6 +94,13 @@ export async function request(
     : new URL(url, globalThis.location?.href ?? 'http://localhost').href;
 
   const requestHeaders = { ...headers };
+  const token = authHooks.getToken();
+  if (
+    token &&
+    !Object.keys(requestHeaders).some((name) => name.toLowerCase() === 'authorization')
+  ) {
+    requestHeaders.Authorization = `Bearer ${token}`;
+  }
   let requestBody = body;
   if (body !== undefined && !(body instanceof FormData) && typeof body !== 'string') {
     requestHeaders['Content-Type'] = 'application/json';
@@ -66,7 +116,12 @@ export async function request(
     });
 
     if (!response.ok) {
-      throw DataError.fromStatus(response.status);
+      const details = await readErrorDetails(response);
+      const error = DataError.fromStatus(response.status, details);
+      if (response.status === 401 && details?.code === 'unauthorized') {
+        authHooks.onUnauthorized(details);
+      }
+      throw error;
     }
 
     if (response.status === 204) {
