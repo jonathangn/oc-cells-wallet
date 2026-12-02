@@ -16,7 +16,7 @@ const ACCOUNTS = [
 /**
  * Builds a flow with a fake transfer manager.
  *
- * @param {{create?: Function}} [options]
+ * @param {{create?: (input: Record<string, unknown>, options: {idempotencyKey: string}) => Promise<Record<string, unknown>>}} [options]
  * @returns {ReturnType<typeof createTransferFlow> & {transfersManager: object}}
  */
 function createFlow({ create = vi.fn(async () => ({ id: 'TRF-1', reference: 'TRF-1' })) } = {}) {

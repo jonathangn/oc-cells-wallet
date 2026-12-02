@@ -262,6 +262,15 @@ describe('account detail page', () => {
     expect(open).toHaveBeenCalledWith(TRANSACTIONS[0], expect.anything());
   });
 
+  it('offers the transfer entry point', async () => {
+    await useLanguage('es');
+    const page = await mount('a-001');
+
+    expect(page.renderRoot.querySelector('a.transfer-link').getAttribute('href')).toBe(
+      '#!/transfer',
+    );
+  });
+
   it('renders the back link and states in English', async () => {
     await useLanguage('en');
     const page = await mount('a-001');

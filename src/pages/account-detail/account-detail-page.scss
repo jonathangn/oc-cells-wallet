@@ -26,7 +26,14 @@ fin-transaction-list {
   margin-bottom: var(--fin-spacing-lg);
 }
 
-.back {
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--fin-spacing-md);
+}
+
+.back,
+.transfer-link {
   display: inline-block;
   color: var(--fin-color-primary);
   font-weight: var(--fin-font-weight-medium);
