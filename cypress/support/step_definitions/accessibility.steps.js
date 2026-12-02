@@ -64,9 +64,29 @@ When('activo el tema oscuro', () => {
 Then('la página no tiene violaciones graves de accesibilidad', () => {
   cy.document().then((doc) => settleTransitions(doc));
   cy.injectAxe();
-  cy.checkA11y(null, {
-    includedImpacts: ['serious', 'critical'],
-  });
+  cy.checkA11y(
+    null,
+    {
+      includedImpacts: ['serious', 'critical'],
+    },
+    (violations) => {
+      if (violations.length > 0) {
+        // Surface the rule and node so a CI-only failure is diagnosable.
+        const summary = violations.map((violation) => ({
+          id: violation.id,
+          impact: violation.impact,
+          help: violation.help,
+          nodes: violation.nodes.map((node) => ({
+            target: node.target,
+            html: node.html,
+            summary: node.failureSummary,
+          })),
+        }));
+        cy.task('log', JSON.stringify(summary, null, 2));
+        throw new Error(JSON.stringify(summary));
+      }
+    },
+  );
 });
 
 When('visito la ruta raíz con un viewport de 320 px', () => {
