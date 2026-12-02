@@ -60,3 +60,4 @@ Sin migración de datos. Rollback: revertir el merge de `feature/add-otp-login`;
 ## Open Questions
 
 - Nombre ficticio del usuario de demostración y textos exactos de los mensajes: se fijan al implementar sin afectar specs ni tareas.
+- **TODO (`add-accounts-dashboard`):** el escenario "Destino con parámetros" (`#!/accounts/abc`) se cumple por unidad con un patrón de ruta de prueba en `route-access.test.js` e `interceptor.test.js`, pero la ruta `account-detail` todavía no existe, así que en la app una navegación a `/accounts/abc` cae en `home`. Al añadir esa ruta, el escenario debe pasar a E2E contra la ruta real. No se inventa aquí una ruta fuera del alcance de este cambio.
