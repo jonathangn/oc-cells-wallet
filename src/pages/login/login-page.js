@@ -160,7 +160,9 @@ export class LoginPage extends CwPage {
     if (state.phase === 'blocked' && phaseChanged) {
       this.stopCountdowns();
       this.startBlockCountdown(state);
-      announce(msg('cw.login.announce.blocked', { seconds: this.blockRemaining }));
+      announce(msg('cw.login.announce.blocked', { seconds: this.blockRemaining }), {
+        politeness: 'assertive',
+      });
       this.__focusHeading = true;
     }
 
