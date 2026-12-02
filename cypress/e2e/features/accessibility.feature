@@ -2,7 +2,7 @@
 Característica: Accesibilidad y diseño responsive
 
   Antecedentes:
-    Dado que la aplicación está servida
+    Dado que la aplicación está servida con una sesión
 
   Escenario: Home en tema claro
     Cuando visito la ruta raíz

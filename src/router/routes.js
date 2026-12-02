@@ -7,6 +7,11 @@ export const routes = [
     action: createRouteAction('home', () => import('../pages/home/home-page.js')),
   },
   {
+    name: 'login',
+    path: '/login',
+    action: createRouteAction('login', () => import('../pages/login/login-page.js')),
+  },
+  {
     name: 'not-found',
     path: '/not-found',
     notFound: true,

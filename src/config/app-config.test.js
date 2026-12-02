@@ -8,5 +8,7 @@ describe('app config', () => {
     expect(getConfig().currency).toBe('COP');
     expect(getConfig().apiBaseUrl).toMatch(/\/api\/v1$/);
     expect(getConfig().mock.scenarios).toContain('server-error');
+    expect(getConfig().mock.scenarios).toContain('fast-timers');
+    expect(getConfig().demoMode).toBe(true);
   });
 });

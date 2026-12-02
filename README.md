@@ -65,14 +65,15 @@ The development server runs on `http://localhost:5173`. Language resources are g
 
 ```text
 index.html                       Landmarks, skip link, anti-flash theme script
-src/main.js                      i18n + mock API setup, then startApp
+src/main.js                      i18n, mock API, session restore, interceptor, startApp
 src/config/app-config.js         appConfig: es-CO/COP, API base URL, mock scenarios
-src/router/routes.js             Hash routes and lazy page imports
-src/pages/                       home and not-found pages
-src/components/cw-app-header/    Theme and language controls
-src/shared/                      CwPage base class, theme, i18n, storage, a11y helpers
-src/data/                        HTTP client, typed errors, data managers
-src/mocks/                       MSW handlers, fixtures, scenarios (browser and Node)
+src/router/routes.js             Hash routes (login public, home private)
+src/router/interceptor.js        Auth interceptor for Open Cells navigation
+src/pages/                       login, home and not-found pages
+src/components/cw-app-header/    Theme, language and session controls
+src/shared/                      CwPage, session, route access, i18n, theme, countdown, announcer
+src/data/                        HTTP client, auth manager, typed errors, data managers
+src/mocks/                       MSW handlers (health, auth), fixtures, scenarios (browser and Node)
 src/locales/                     Application texts (es, en) under the `cw.*` namespace
 src/styles/                      Sass entry point using the --fin-* tokens
 scripts/build-locales.js         Merges app and fin-elements catalogs
@@ -113,14 +114,53 @@ Texts change with the language; money and dates always use `es-CO` / `COP` from 
 The app has no backend. MSW intercepts real browser requests under `/api/v1/`, so they are
 visible in the Network panel and the production demo works on GitHub Pages.
 
-- Scenarios: `default`, `slow`, `server-error` and `empty`.
+- Scenarios: `default`, `slow`, `server-error`, `empty` and `fast-timers`.
 - Activate one with `?mock=slow` (before the hash) or with `cw:mock` in local storage.
 - Default latency is 300 ms; unit tests set it to 0.
+- `fast-timers` shortens OTP, resend, block and session times for E2E: code 3 s, resend 2 s,
+  block 3 s and session 5 s.
 - The service worker is generated in `public/mockServiceWorker.js`, copied from `msw`, and is
   registered with Vite's `BASE_URL` so it works under the Pages subpath.
 - Fixtures are deterministic and fictional. Account numbers start with `9999` and are not valid
   for any real entity.
 - Unit tests run the same handlers in Node with `setupServer` from `src/mocks/node.js`.
+
+## Demo credentials
+
+The login uses fictional data only:
+
+- Document: **1000000001**
+- One-time code: **123456**
+- Person: **Ana Pérez**
+
+The auth simulator applies realistic rules: the code expires after 120 seconds, resend is
+available after 30 seconds, three wrong codes block the challenge for 300 seconds and the session
+lasts 900 seconds. `?mock=fast-timers` uses 3, 2, 3 and 5 seconds respectively. None of these
+values belongs to a real person or service.
+
+## Login and session
+
+`login` (`#!/login`) is public; every other page is private and protected by the Open Cells
+interceptor. Without a session, a private route redirects to `login` with a validated internal
+`redirect` parameter; after signing in the person returns to that route, or to `home` when the
+destination is external or unknown. A person with a session who opens `login` is sent to `home`.
+
+- Phase one validates a 10-digit document before calling the API. Phase two uses
+  `fin-otp-input` with `autocomplete="one-time-code"` and verifies automatically on the sixth
+  digit, including pasted codes.
+- Invalid codes show the remaining attempts and clear the field. Three failures block the
+  challenge with a countdown. Expired codes and blocks offer a new code without losing the
+  document. Resend is disabled during its countdown; announcements happen only when the wait
+  starts and ends.
+- The session is stored in `sessionStorage` (`cw:session`) with an opaque fictional token, so it
+  survives a reload but not a new tab. The OTP is never stored. Closing the tab or signing out
+  clears the session and every registered data-manager cache.
+- The header shows the person's name and a translated “Sign out” button only with a session. On
+  expiry the app clears the session and returns to `login` with `cw.session.expired`.
+- `viewLimit: 1` removes the previous page from the DOM, so private content is not left hidden
+  after signing out. The back button cannot reopen a private page without a session.
+- The demo notice is controlled by `appConfig.demoMode` and can be disabled with
+  `VITE_DEMO_MODE=false` at build time.
 
 ## End-to-end tests (BDD)
 
@@ -131,8 +171,11 @@ Cypress runs Gherkin features from `cypress/e2e/features/` against `vite preview
 pnpm run e2e
 ```
 
-Covered scenarios: app startup, unknown route, language switch, theme switch, axe accessibility
-checks for `home` in both themes, and no horizontal scroll at 320 px.
+Covered scenarios: app startup, unknown route, language switch, theme switch, login with the
+demo code, wrong code and attempts, blocking, code expiry with resend, protected routes with
+return, sign out (including the back button and private DOM removal), session expiry, reload
+with a session, keyboard-only login, server errors, axe checks for `home` and both `login` phases
+in light/dark and Spanish/English, and no horizontal scroll at 320 px.
 
 ## Git workflow
 

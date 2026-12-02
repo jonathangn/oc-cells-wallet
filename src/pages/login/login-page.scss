@@ -1,0 +1,75 @@
+:host {
+  display: block;
+  color: var(--fin-color-text);
+  font-family: var(--fin-font-family);
+}
+
+.login {
+  display: flex;
+  justify-content: center;
+  padding: var(--fin-spacing-lg);
+}
+
+.login__card {
+  width: 100%;
+  max-width: 30rem;
+  padding: var(--fin-spacing-xl);
+  border: var(--fin-border-width-sm) solid var(--fin-color-border-subtle);
+  border-radius: var(--fin-border-radius-lg);
+  background: var(--fin-color-surface);
+}
+
+h1 {
+  margin: 0 0 var(--fin-spacing-md);
+  font-size: var(--fin-font-size-2xl);
+  line-height: var(--fin-line-height-tight);
+}
+
+h1:focus-visible {
+  outline: var(--fin-focus-ring-width) var(--fin-focus-ring-style) var(--fin-focus-ring-color);
+  outline-offset: var(--fin-focus-ring-offset);
+}
+
+.phase {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fin-spacing-md);
+}
+
+.destination {
+  margin: 0;
+  color: var(--fin-color-text-subtle);
+  line-height: var(--fin-line-height-relaxed);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--fin-spacing-sm);
+}
+
+.seconds {
+  display: block;
+  margin-top: var(--fin-spacing-xs);
+  font-size: var(--fin-font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.login fin-alert {
+  margin-bottom: var(--fin-spacing-md);
+}
+
+.login fin-alert fin-button {
+  margin-top: var(--fin-spacing-sm);
+}
+
+@media (max-width: 22rem) {
+  .login {
+    padding: var(--fin-spacing-sm);
+  }
+
+  .login__card {
+    padding: var(--fin-spacing-md);
+  }
+}
