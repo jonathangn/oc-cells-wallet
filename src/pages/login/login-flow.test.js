@@ -133,6 +133,31 @@ describe('login flow', () => {
     expect(auth.requestOtp).toHaveBeenCalledTimes(2);
   });
 
+  it('verifies a pasted code once even when the input fires twice', async () => {
+    let resolveVerify;
+    const auth = authManager();
+    auth.verifyOtp = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          resolveVerify = resolve;
+        }),
+    );
+    const flow = createLoginFlow({ authManager: auth, now });
+    await flow.submitDocument('1000000001');
+
+    const first = flow.submitCode('123456');
+    const repeated = flow.submitCode('123456');
+    expect(auth.verifyOtp).toHaveBeenCalledOnce();
+
+    resolveVerify({
+      accessToken: 'mock-token',
+      expiresInSeconds: 900,
+      user: { id: 'p-001', name: 'Ana Pérez' },
+    });
+    await Promise.all([first, repeated]);
+    expect(auth.verifyOtp).toHaveBeenCalledOnce();
+  });
+
   it('verifies only once while a verification is in flight', async () => {
     let resolveVerify;
     const auth = authManager();
