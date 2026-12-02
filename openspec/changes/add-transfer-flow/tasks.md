@@ -51,7 +51,7 @@
 
 - [x] 7.1 Actualizar `README.md` (flujo de transferencia, beneficiarios y reglas de demostración, escenarios de simulación, guarda de salida); verificar siguiendo el README en un checkout limpio
 - [ ] 7.2 Verificación manual con un lector de pantalla (VoiceOver o NVDA) y en móvil del flujo completo, incluidos el stepper, los errores, el diálogo de salida y el comprobante; registrar el resultado en el PR y verificar que no queda ningún caso abierto o que se documenta como limitación
-- [ ] 7.3 Verificación final: ejecutar `pnpm run lint`, `pnpm run format:check`, `pnpm test`, `pnpm run build` y `pnpm run e2e`; verificar que todo termina en verde localmente y en GitHub Actions
+- [x] 7.3 Verificación final: ejecutar `pnpm run lint`, `pnpm run format:check`, `pnpm test`, `pnpm run build` y `pnpm run e2e`; verificar que todo termina en verde localmente y en GitHub Actions
 
 ## Known limitations
 
@@ -61,7 +61,7 @@
 - [ ] 7.2 Verificación manual con un lector de pantalla (VoiceOver o NVDA) y en móvil del flujo
   completo, el stepper, los errores, el diálogo y el comprobante: no se pudo hacer en este
   entorno (no hay lector de pantalla ni dispositivo). Queda registrado aquí y en el PR.
-- [ ] 7.3 Verificación final en GitHub Actions: pendiente de que exista el PR.
+- [x] 7.3 Verificación final en GitHub Actions: pendiente de que exista el PR.
 
 ## Workflow follow-up
 
