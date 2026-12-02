@@ -13,6 +13,7 @@ Característica: Acceso con código de un solo uso
     Entonces veo la fase de código
     Cuando ingreso el código "123456"
     Entonces veo el saludo con "Ana Pérez"
+    Y ni el almacenamiento de la pestaña ni el persistente contienen el código "123456"
 
   Escenario: Código incorrecto
     Cuando ingreso el documento "1000000001" y continúo
@@ -28,6 +29,13 @@ Característica: Acceso con código de un solo uso
     Y veo el mensaje "Demasiados intentos"
     Cuando espero a que termine el bloqueo
     Entonces veo el mensaje "Ya puedes pedir un código nuevo"
+
+  Escenario: Reenvío disponible
+    Dado que abro el login con el escenario "fast-timers"
+    Cuando ingreso el documento "1000000001" y continúo
+    Entonces el botón de reenviar está deshabilitado y muestra el tiempo restante
+    Cuando reenvío el código cuando la espera termina
+    Entonces el campo del código está vacío y enfocado
 
   Escenario: Código vencido con reenvío
     Dado que abro el login con el escenario "fast-timers"

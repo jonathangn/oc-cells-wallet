@@ -109,7 +109,41 @@ When('pido un código nuevo', () => {
       $button[0].click();
     });
   otpField().should('exist');
+  otpInput().should('have.value', '').and('have.focus');
 });
+
+When('reenvío el código cuando la espera termina', () => {
+  buttonByText('Reenviar código')
+    .should('exist')
+    .shadow()
+    .find('button')
+    .should('not.be.disabled')
+    .then(($button) => {
+      $button[0].click();
+    });
+  loginPage()
+    .shadow()
+    .should(($page) => {
+      expect($page.text()).to.contain('Enviamos un código a +57 ••• ••• 1234');
+    });
+  otpInput().should('have.value', '').and('have.focus');
+});
+
+Then(
+  'ni el almacenamiento de la pestaña ni el persistente contienen el código {string}',
+  (code) => {
+    cy.window().then((win) => {
+      const dump = (storage) =>
+        Array.from({ length: storage.length }, (_, index) => {
+          const key = storage.key(index);
+          return `${key}=${storage.getItem(key)}`;
+        }).join('\n');
+
+      expect(dump(win.sessionStorage)).not.to.contain(code);
+      expect(dump(win.localStorage)).not.to.contain(code);
+    });
+  },
+);
 
 When('espero a que el código venza', () => {
   loginPage()
@@ -181,6 +215,15 @@ Then('el campo del código tiene el foco', () => {
 
 Then('el campo del código está vacío y enfocado', () => {
   otpInput().should('have.value', '').and('have.focus');
+});
+
+Then('el botón de reenviar está deshabilitado y muestra el tiempo restante', () => {
+  buttonByText('Reenviar código').should('exist').shadow().find('button').should('be.disabled');
+  loginPage()
+    .shadow()
+    .should(($page) => {
+      expect($page.text()).to.match(/Reenviar código\s*\(\d+s\)/);
+    });
 });
 
 Then('el campo del código está deshabilitado', () => {
