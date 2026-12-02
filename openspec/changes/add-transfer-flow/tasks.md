@@ -61,7 +61,7 @@
 - [ ] 7.2 Verificación manual con un lector de pantalla (VoiceOver o NVDA) y en móvil del flujo
   completo, el stepper, los errores, el diálogo y el comprobante: no se pudo hacer en este
   entorno (no hay lector de pantalla ni dispositivo). Queda registrado aquí y en el PR.
-- [x] 7.3 Verificación final en GitHub Actions: pendiente de que exista el PR.
+- [x] 7.3 Verificación final en GitHub Actions: en verde, con el PR abierto.
 
 ## Workflow follow-up
 
