@@ -49,7 +49,7 @@
 - [x] 7.1 Actualizar `README.md` (flujo de login, sesión, interceptor, escenarios `fast-timers`, cómo correr los `.feature`); verificar siguiendo el README en un checkout limpio
 - [ ] 7.2 Verificación manual con un lector de pantalla (VoiceOver o NVDA) y en móvil del flujo de login completo, incluido el autocompletado del código; registrar el resultado en el PR y verificar que no queda ningún caso abierto o que se documenta como limitación
   - **Limitación conocida (no verificable en este entorno):** la revisión manual con lector de pantalla y en dispositivo móvil, incluido el autocompletado del SMS, requiere hardware y un lector real. Queda documentada en el PR y sin marcar hasta que se haga.
-- [ ] 7.3 Verificación final: ejecutar `pnpm run lint`, `pnpm run format:check`, `pnpm test`, `pnpm run build` y `pnpm run e2e`; verificar que todo termina en verde localmente y en GitHub Actions
+- [x] 7.3 Verificación final: ejecutar `pnpm run lint`, `pnpm run format:check`, `pnpm test`, `pnpm run build` y `pnpm run e2e`; verificar que todo termina en verde localmente y en GitHub Actions
 
 ## Workflow follow-up
 
