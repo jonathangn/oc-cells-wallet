@@ -48,13 +48,14 @@
 - [x] 7.1 Crear `.github/workflows/ci.yml` (PR a `develop` y `main`: checkout de fin-elements hermano y build de fin-elements, `pnpm install --frozen-lockfile`, lint, format:check, test, build, E2E headless) con `node-version-file: .nvmrc` y caché de Cypress; verificar con `actionlint` o ejecutando el workflow en un PR de prueba
 - [x] 7.2 Crear `.github/workflows/deploy-pages.yml` (push a `main`, `VITE_BASE`, permisos mínimos, `upload-pages-artifact` y `deploy-pages`); verificar con `actionlint` y que el disparador excluye `feature/*`
 - [x] 7.3 Escribir `README.md` en inglés (preparación con fin-elements hermano, scripts, estructura, tema e idioma, API simulada y escenarios, BDD, Gitflow, Conventional Commits, activar Pages con fuente "GitHub Actions"); verificar siguiendo el README en un checkout limpio sin pasos no documentados
-- [ ] 7.4 Verificación final: ejecutar `pnpm run lint`, `pnpm run format:check`, `pnpm test`, `pnpm run build` y `pnpm run e2e`; verificar que todo termina en verde localmente y en GitHub Actions
+- [x] 7.4 Verificación final: ejecutar `pnpm run lint`, `pnpm run format:check`, `pnpm test`, `pnpm run build` y `pnpm run e2e`; verificar que todo termina en verde localmente y en GitHub Actions
 
 ## Estado al archivar (2026-12-01)
 
 - Verificación local en verde: `pnpm run lint`, `pnpm run format:check`, `pnpm test` (49 pruebas en 16 archivos), `pnpm run build`, `pnpm run e2e` (9 escenarios) y `openspec validate --strict`.
 - Build bajo subruta (`VITE_BASE=/cells-wallet/`) verificado: el service worker de MSW se registra con ese alcance e intercepta `GET /api/v1/health`.
-- 7.4 queda **pendiente**: GitHub Actions no se ha ejecutado porque el repositorio aún no tiene remoto; los workflows pasan `actionlint`.
+- 7.4 completada el 2026-12-02: el CI de GitHub Actions pasó en el PR jonathangn/oc-cells-wallet#1 (ejecución 46812194797: lint, formato, pruebas unitarias, build y los 9 escenarios E2E).
+- El primer intento de CI (ejecución 46810293005) falló porque `vite preview` escuchaba en `localhost`, que en el runner resuelve a `::1`, mientras el E2E esperaba en `127.0.0.1`; se corrigió con `--host 127.0.0.1` en el script `preview` (`0a88ace`).
 - Cypress no arranca con el prefijo `XDG_RUNTIME_DIR` (Electron no encuentra la pantalla Wayland); se ejecuta sin él.
 
 ## Workflow follow-up
