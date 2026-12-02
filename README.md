@@ -67,14 +67,15 @@ The development server runs on `http://localhost:5173`. Language resources are g
 index.html                       Landmarks, skip link, anti-flash theme script
 src/main.js                      i18n, mock API, session restore, interceptor, startApp
 src/config/app-config.js         appConfig: es-CO/COP, API base URL, mock scenarios
-src/router/routes.js             Hash routes (login public; home, account-detail private)
+src/router/routes.js             Hash routes (login public; home, account-detail, transfer private)
 src/router/interceptor.js        Auth interceptor for Open Cells navigation
-src/pages/                       login, home (dashboard), account-detail and not-found pages
+src/pages/                       login, home (dashboard), account-detail, transfer and not-found pages
 src/components/cw-app-header/    Theme, language and session controls
 src/components/cw-transaction-detail/  Movement detail dialog (native <dialog>)
-src/shared/                      CwPage, session, selected account, route access, i18n, theme, announcer
-src/data/                        HTTP client, auth, accounts and transactions managers, typed errors
-src/mocks/                       MSW handlers (health, auth, accounts), fixtures, scenarios (browser and Node)
+src/components/cw-confirm-dialog/      Leave confirmation dialog (native <dialog>)
+src/shared/                      CwPage, session, selected account, leave guard, route access, i18n, theme
+src/data/                        HTTP client, auth, accounts, transactions and transfers managers
+src/mocks/                       MSW handlers (health, auth, accounts, transfers), fixtures, scenarios
 src/locales/                     Application texts (es, en) under the `cw.*` namespace
 src/styles/                      Sass entry point using the --fin-* tokens
 scripts/build-locales.js         Merges app and fin-elements catalogs
@@ -115,9 +116,13 @@ Texts change with the language; money and dates always use `es-CO` / `COP` from 
 The app has no backend. MSW intercepts real browser requests under `/api/v1/`, so they are
 visible in the Network panel and the production demo works on GitHub Pages.
 
-- Scenarios: `default`, `slow`, `server-error`, `empty` and `fast-timers`. `server-error` and
-  `empty` affect the accounts resources too: the dashboard shows the error with retry, or no
-  accounts and no movement list.
+- Scenarios: `default`, `slow`, `server-error`, `empty`, `fast-timers` and
+  `transfer-lost-response`. `server-error` and `empty` affect the accounts and transfer resources
+  too: the dashboard shows the error with retry, or no accounts and no movement list, and the
+  transfer page offers a retry or the “no accounts” notice.
+- `transfer-lost-response` processes the first transfer but fails its response with a network
+  error, so the retry with the same `Idempotency-Key` returns the created transfer and never
+  duplicates it.
 - Activate one with `?mock=slow` (before the hash) or with `cw:mock` in local storage.
 - Default latency is 300 ms; unit tests set it to 0.
 - `fast-timers` shortens OTP, resend, block and session times for E2E: code 3 s, resend 2 s,
@@ -191,6 +196,35 @@ masked and the balance hidden, and the five most recent movements of the selecte
 - Managers keep an in-memory cache per resource that is dropped when the session ends; the
   transfer flow invalidates it so the dashboard shows new balances.
 
+## Transfers
+
+`transfer` (`#!/transfer`) is the second critical flow: three steps, a confirmation and a
+receipt.
+
+- Step 1 asks for the source (only savings and checking, with the masked number and no balance)
+  and the amount in COP. Step 2 asks for the recipient in one grouped select (“My accounts”
+  without the source, and “Beneficiaries”) plus an optional note of up to 40 characters. Step 3
+  shows a masked summary. Going back keeps every value and the stepper only reopens completed
+  steps.
+- Step 1 validates the source and the amount (minimum, and not over the balance, which is never
+  shown) and step 2 the recipient. A failed attempt focuses the first invalid field, and each
+  step moves focus to its heading and announces “Step N of 3”.
+- A transfer is sent with one `Idempotency-Key` per attempt: a repeat click is ignored, a retry
+  reuses the key, and any edit of the data discards it. Business errors return to the step they
+  belong to (`limit-exceeded` shows the formatted limit), and a network or server failure stays
+  on step 3 with a retry.
+- The receipt shows the reference, the amount, the date and the masked parties, focuses its
+  title, announces it and invalidates the accounts and movements caches, so the dashboard shows
+  the new balance and the movement on return.
+- While a draft exists the exit guard is active: navigating away (including the back button)
+  opens `cw-confirm-dialog`, and closing or reloading the tab triggers the browser's own warning.
+- The draft never touches storage and is not logged; signing out clears it with the page.
+
+The transfer simulator applies realistic rules: minimum 1 000 COP, 5 000 000 COP per transfer,
+insufficient funds, the same account as origin and destination, an ineligible origin and an
+unavailable destination (the blocked beneficiary is listed like the others and rejected by the
+API). Beneficiaries, banks and numbers are fictional.
+
 ## End-to-end tests (BDD)
 
 Cypress runs Gherkin features from `cypress/e2e/features/` against `vite preview`, with steps in
@@ -205,7 +239,11 @@ demo code, wrong code and attempts, blocking, code expiry with resend, protected
 return, sign out (including the back button and private DOM removal), session expiry, reload
 with a session, keyboard-only login, server errors, and the dashboard: masked cards, revealing a
 balance, selection with its announcement, the movements link, the account detail, the movement
-dialog opened and closed with the keyboard, and the empty, error, loading and not-found states.
+dialog opened and closed with the keyboard, the empty, error, loading and not-found states, and
+the transfer flow: a successful transfer reflected in the dashboard, an own-account transfer, the
+step 1 validations, insufficient funds, the limit, the blocked beneficiary, the double click, a
+retry after a lost response, a server error, confirmed and cancelled exits and a keyboard-only
+run.
 Axe runs on `home`, the dashboard, the account detail and the dialog in light/dark and
 Spanish/English, and the dashboard is checked for no horizontal scroll at 320 px.
 
