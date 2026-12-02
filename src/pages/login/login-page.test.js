@@ -236,7 +236,10 @@ describe('login page', () => {
     expect(page.flowState.phase).toBe('blocked');
     expect(page.otpInput().disabled).toBe(true);
     expect(page.renderRoot.textContent).toContain('Demasiados intentos');
-    expect(document.getElementById('cw-announcer').textContent).toContain('Demasiados intentos');
+
+    const region = document.getElementById('cw-announcer');
+    expect(region.textContent).toContain('Demasiados intentos');
+    expect(region.getAttribute('role')).toBe('alert');
 
     await vi.advanceTimersByTimeAsync(3_000);
     await page.updateComplete;
