@@ -4,6 +4,21 @@ import { getItem, setItem } from '../shared/storage.js';
 export const MOCK_KEY = 'cw:mock';
 export const SCENARIOS = getConfig().mock.scenarios;
 
+export const AUTH_TIMINGS = Object.freeze({
+  default: Object.freeze({
+    otpExpiresInSeconds: 120,
+    resendAfterSeconds: 30,
+    lockSeconds: 300,
+    sessionSeconds: 900,
+  }),
+  'fast-timers': Object.freeze({
+    otpExpiresInSeconds: 3,
+    resendAfterSeconds: 2,
+    lockSeconds: 3,
+    sessionSeconds: 5,
+  }),
+});
+
 /** @type {string|null} */
 let activeScenario = null;
 /** @type {number|null} */
@@ -86,6 +101,16 @@ export function getLatency(scenario = getScenario()) {
   }
   const base = getConfig().mock.latencyMs;
   return scenario === 'slow' ? base * 5 : base;
+}
+
+/**
+ * Returns the authentication timings for a scenario.
+ *
+ * @param {string} [scenario]
+ * @returns {{otpExpiresInSeconds: number, resendAfterSeconds: number, lockSeconds: number, sessionSeconds: number}}
+ */
+export function getAuthTiming(scenario = getScenario()) {
+  return AUTH_TIMINGS[scenario] ?? AUTH_TIMINGS.default;
 }
 
 /**

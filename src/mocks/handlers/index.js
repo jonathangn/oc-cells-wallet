@@ -1,4 +1,18 @@
 import { http } from 'msw';
+import {
+  logoutResolver,
+  meResolver,
+  requestOtpResolver,
+  resendOtpResolver,
+  verifyOtpResolver,
+} from './auth.js';
 import { healthResolver } from './health.js';
 
-export const handlers = [http.get('*/api/v1/health', healthResolver)];
+export const handlers = [
+  http.get('*/api/v1/health', healthResolver),
+  http.post('*/api/v1/auth/otp/request', requestOtpResolver),
+  http.post('*/api/v1/auth/otp/verify', verifyOtpResolver),
+  http.post('*/api/v1/auth/otp/resend', resendOtpResolver),
+  http.post('*/api/v1/auth/logout', logoutResolver),
+  http.get('*/api/v1/auth/me', meResolver),
+];

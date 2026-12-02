@@ -1,3 +1,5 @@
+import { USERS } from './users.js';
+
 /**
  * Deterministic fictional data.
  *
@@ -5,20 +7,7 @@
  * for any real financial entity. Nothing here is derived from real people.
  */
 
-const PEOPLE = [
-  {
-    id: 'p-001',
-    name: 'Ana Pérez',
-    document: '1000000001',
-    phone: '+57 300 000 0000',
-  },
-  {
-    id: 'p-002',
-    name: 'Bruno Díaz',
-    document: '1000000002',
-    phone: '+57 300 000 0001',
-  },
-];
+const PEOPLE = USERS;
 
 const ACCOUNTS = [
   {
