@@ -1,6 +1,11 @@
 import { Then, When } from '@badeball/cypress-cucumber-preprocessor';
 import { visit } from '../visit.js';
 
+/**
+ * Longest color transition in fin-elements, plus a margin.
+ */
+const TRANSITION_SETTLE_MS = 250;
+
 function themeSelect() {
   return cy.get('cw-app-header').shadow().find('fin-select').eq(0);
 }
@@ -51,6 +56,11 @@ function selectTheme(theme) {
   cy.document().then((doc) => settleTransitions(doc));
   themeSelect().shadow().find('select').select(theme, { force: true });
   cy.get('html').should('have.attr', 'data-fin-theme', theme);
+  // Controls transition their colors over 150 ms. Headless Electron can report a
+  // halfway color to axe if the audit starts during that window, which showed up
+  // as a #4f8ef1 background (the midpoint between the light and dark primary).
+  // Let the transition finish before anything reads the colors.
+  cy.wait(TRANSITION_SETTLE_MS);
 }
 
 When('activo el tema claro', () => {
@@ -62,6 +72,9 @@ When('activo el tema oscuro', () => {
 });
 
 Then('la página no tiene violaciones graves de accesibilidad', () => {
+  // Freeze before injecting axe: the last theme switch starts 0.15 s color
+  // transitions, and headless Electron does not always finish them in time, so
+  // axe would read a halfway color as a contrast failure.
   cy.document().then((doc) => settleTransitions(doc));
   cy.injectAxe();
   cy.checkA11y(
