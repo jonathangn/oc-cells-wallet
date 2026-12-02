@@ -43,7 +43,7 @@ cypress/e2e/features/login.feature
 13. **Simulador sin enumeración.** Para documentos inexistentes se emite igualmente un desafío con una marca interna `decoy`; verificar siempre devuelve `invalid-code`. Reglas de tiempo en el escenario activo; se añade el escenario `fast-timers` (vencimiento 3 s, espera de reenvío 2 s, bloqueo 3 s, sesión 5 s) para pruebas E2E rápidas sin relojes falsos.
 14. **Código de demostración.** `123456` fijo y documentado; el aviso de la página se controla con `appConfig.demoMode` (activo por defecto en este portafolio, desactivable por variable de entorno).
 15. **Pruebas.** `login-flow` y `session` con Vitest y relojes falsos; la página con una versión mínima simulada de `fin-otp-input` en happy-dom, porque el componente real depende del navegador (selección, puntero); la interacción real con `fin-otp-input` se valida en Cypress.
-16. **Gherkin.** `login.feature` con 7 escenarios (acceso correcto, código incorrecto, bloqueo, vencimiento con reenvío, ruta protegida con regreso, cierre de sesión, teclado) y steps reutilizables en `cypress/support/step_definitions/`.
+16. **Gherkin.** `login.feature` con los siete escenarios de flujo del requisito de cobertura (acceso correcto, código incorrecto, bloqueo, vencimiento con reenvío, ruta protegida con regreso, cierre de sesión, teclado) y, además, apertura, reenvío disponible, sesión vencida, recarga y login con sesión, errores de servidor, axe en las dos fases y cuatro combinaciones de tema e idioma, y 320 px: 22 escenarios en total. Steps reutilizables en `cypress/support/step_definitions/`.
 
 ## Risks / Trade-offs
 
