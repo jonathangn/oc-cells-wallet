@@ -1,13 +1,18 @@
-import { css, html } from 'lit';
+import { css, html, nothing } from 'lit';
 import { APP_VERSION } from '../../config/version.js';
 import { CwPage } from '../../shared/cw-page.js';
 import { msg } from '../../shared/i18n.js';
+import { subscribe } from '../../shared/session.js';
 
 /**
- * Home page: translated title and welcome text plus the visible app version.
+ * Home page: private greeting with the person's name plus the visible app version.
  */
 export class HomePage extends CwPage {
   static titleKey = 'cw.home.title';
+
+  static properties = {
+    sessionState: { state: true },
+  };
 
   static styles = css`
     :host {
@@ -51,16 +56,47 @@ export class HomePage extends CwPage {
   `;
 
   /**
-   * Renders the translated home content and version.
+   * Subscribes to the session to keep the greeting current.
+   *
+   * @returns {void}
+   */
+  connectedCallback() {
+    super.connectedCallback();
+    this.__unsubscribeSession = subscribe((state) => {
+      this.sessionState = state;
+    });
+  }
+
+  /**
+   * Removes the session subscription.
+   *
+   * @returns {void}
+   */
+  disconnectedCallback() {
+    this.__unsubscribeSession?.();
+    super.disconnectedCallback();
+  }
+
+  /**
+   * Renders the greeting, the welcome text and the version.
    *
    * @returns {import('lit').TemplateResult}
    */
   render() {
+    const user = this.sessionState?.authenticated ? this.sessionState.user : null;
     return html`
       <section>
-        <h1 tabindex="-1">${msg('cw.home.title')}</h1>
-        <p>${msg('cw.home.welcome')}</p>
-        <p>${msg('cw.home.description')}</p>
+        <h1 tabindex="-1">
+          ${user ? msg('cw.session.greeting', { name: user.name }) : msg('cw.session.restoring')}
+        </h1>
+        ${
+          user
+            ? html`
+                <p>${msg('cw.home.welcome')}</p>
+                <p>${msg('cw.home.description')}</p>
+              `
+            : nothing
+        }
         <footer>${msg('cw.home.version', { version: APP_VERSION })}</footer>
       </section>
     `;

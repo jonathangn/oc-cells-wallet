@@ -3,14 +3,17 @@ import { createRouteAction } from './lazy-route.js';
 import { routes } from './routes.js';
 
 describe('routes', () => {
-  it('defines the home and not-found routes', () => {
+  it('defines the home, login and not-found routes', () => {
     const home = routes.find((route) => route.name === 'home');
+    const login = routes.find((route) => route.name === 'login');
     const notFound = routes.find((route) => route.name === 'not-found');
 
     expect(home?.path).toBe('/');
+    expect(login?.path).toBe('/login');
     expect(notFound?.path).toBe('/not-found');
     expect(notFound?.notFound).toBe(true);
     expect(typeof home?.action).toBe('function');
+    expect(typeof login?.action).toBe('function');
   });
 
   it('loads a page through its dynamic import', async () => {
