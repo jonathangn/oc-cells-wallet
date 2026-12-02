@@ -62,6 +62,42 @@ describe('auth interceptor', () => {
     });
   });
 
+  it('cancels leaving a page with unsent data', () => {
+    const intercept = createAuthInterceptor({
+      session: session({ valid: true }),
+      leaveGuard: { check: (page) => page === 'transfer' },
+    });
+
+    expect(
+      intercept({ from: { page: 'transfer', path: '/transfer' }, to: { page: 'home', path: '/' } }),
+    ).toEqual({ intercept: true });
+  });
+
+  it('allows leaving a page without unsent data', () => {
+    const intercept = createAuthInterceptor({
+      session: session({ valid: true }),
+      leaveGuard: { check: () => false },
+    });
+
+    expect(
+      intercept({ from: { page: 'transfer', path: '/transfer' }, to: { page: 'home', path: '/' } }),
+    ).toEqual({ intercept: false });
+  });
+
+  it('lets the session win over an active guard and discards it', () => {
+    const intercept = createAuthInterceptor({
+      session: session({ valid: false, expired: true }),
+      leaveGuard: { check: () => true },
+    });
+
+    expect(
+      intercept({ from: { page: 'transfer', path: '/transfer' }, to: { page: 'home', path: '/' } }),
+    ).toEqual({
+      intercept: true,
+      redirect: { page: 'login', params: { redirect: '/', expired: '1' } },
+    });
+  });
+
   it('marks an expired session in the redirect', () => {
     const intercept = createAuthInterceptor({
       session: session({ valid: false, expired: true }),
