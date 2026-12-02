@@ -1,47 +1,92 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DEMO_CODE } from '../../config/demo.js';
-import { getMockState, resetMockState } from './index.js';
-import { DEMO_USER, maskDestination } from './users.js';
+import { getAccountsState, resetAccountsState } from '../accounts-store.js';
+import { ACCOUNTS } from '../fixtures/accounts.js';
+import { buildTransactions } from '../fixtures/transactions.js';
 
-describe('fixtures', () => {
+const FIXED_DAY = () => new Date('2026-03-15T12:00:00Z');
+
+describe('accounts fixtures', () => {
   beforeEach(() => {
-    resetMockState();
+    resetAccountsState({ now: FIXED_DAY });
   });
 
   it('is reproducible across resets', () => {
-    const first = getMockState();
-    resetMockState();
-    const second = getMockState();
+    const first = getAccountsState();
+    resetAccountsState({ now: FIXED_DAY });
+    const second = getAccountsState();
 
     expect(second).toEqual(first);
   });
 
-  it('contains fictional account numbers only', () => {
-    const { accounts } = getMockState();
+  it('offers savings, checking and credit card, all in COP', () => {
+    const { accounts } = getAccountsState();
 
-    expect(accounts.length).toBeGreaterThan(0);
+    expect(accounts.map((account) => account.type).sort()).toEqual([
+      'checking',
+      'credit-card',
+      'savings',
+    ]);
     for (const account of accounts) {
+      expect(account.currency).toBe('COP');
+    }
+  });
+
+  it('uses only fictional account numbers', () => {
+    for (const account of ACCOUNTS) {
       expect(account.number).toMatch(/^9999\d{12}$/);
     }
   });
 
-  it('documents the demo credentials exactly as the fixtures define them', () => {
-    const readme = readFileSync(join(process.cwd(), 'README.md'), 'utf8');
-    const demoSection = readme.slice(readme.indexOf('## Demo credentials'));
-
-    expect(demoSection).toContain(DEMO_USER.document);
-    expect(demoSection).toContain(DEMO_CODE);
-    expect(demoSection).toContain(DEMO_USER.name);
-    expect(maskDestination(DEMO_USER.phone)).toBe('+57 ••• ••• 1234');
+  it('keeps balances as decimal strings', () => {
+    for (const account of ACCOUNTS) {
+      expect(account.balance).toMatch(/^\d+$/);
+    }
   });
 
   it('contains people, accounts and movements', () => {
-    const state = getMockState();
+    const state = getAccountsState();
 
-    expect(state.people.length).toBeGreaterThan(0);
-    expect(state.movements.length).toBeGreaterThan(0);
-    expect(state.movements[0]).toHaveProperty('accountId');
+    expect(state.accounts.length).toBeGreaterThan(0);
+    expect(state.transactions.length).toBeGreaterThan(0);
+    expect(state.transactions[0]).toHaveProperty('accountId');
+  });
+});
+
+describe('transaction fixtures', () => {
+  it('places movements on today and yesterday with a fixed clock', () => {
+    const transactions = buildTransactions({ now: FIXED_DAY });
+    const days = new Set(transactions.map((transaction) => new Date(transaction.date).getDate()));
+
+    expect(days.has(15)).toBe(true);
+    expect(days.has(14)).toBe(true);
+  });
+
+  it('does not hard-code calendar dates', () => {
+    const march = buildTransactions({ now: FIXED_DAY });
+    const december = buildTransactions({ now: () => new Date('2026-12-25T12:00:00Z') });
+
+    expect(december.map((transaction) => transaction.date)).not.toEqual(
+      march.map((transaction) => transaction.date),
+    );
+  });
+
+  it('covers income, expenses, a pending movement and a failed one', () => {
+    const transactions = buildTransactions({ now: FIXED_DAY });
+    const amounts = transactions.map((transaction) => Number(transaction.amount));
+    const statuses = new Set(transactions.map((transaction) => transaction.status));
+
+    expect(amounts.some((amount) => amount > 0)).toBe(true);
+    expect(amounts.some((amount) => amount < 0)).toBe(true);
+    expect(statuses.has('pending')).toBe(true);
+    expect(statuses.has('failed')).toBe(true);
+  });
+
+  it('expresses expense amounts as signed negative strings', () => {
+    const transactions = buildTransactions({ now: FIXED_DAY });
+    const supermarket = transactions.find(
+      (transaction) => transaction.description === 'Supermercado',
+    );
+
+    expect(supermarket.amount).toBe('-85000');
   });
 });

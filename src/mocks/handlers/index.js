@@ -1,4 +1,5 @@
 import { http } from 'msw';
+import { getAccountResolver, listAccountsResolver, listTransactionsResolver } from './accounts.js';
 import {
   logoutResolver,
   meResolver,
@@ -15,4 +16,7 @@ export const handlers = [
   http.post('*/api/v1/auth/otp/resend', resendOtpResolver),
   http.post('*/api/v1/auth/logout', logoutResolver),
   http.get('*/api/v1/auth/me', meResolver),
+  http.get('*/api/v1/accounts', listAccountsResolver),
+  http.get('*/api/v1/accounts/:id', getAccountResolver),
+  http.get('*/api/v1/accounts/:id/transactions', listTransactionsResolver),
 ];

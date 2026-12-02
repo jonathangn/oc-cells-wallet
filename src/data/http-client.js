@@ -65,12 +65,17 @@ export function resolveUrl(path, base = getConfig().apiBaseUrl) {
 /**
  * Performs an HTTP request through the single client used by every data manager.
  *
+ * A caller `signal` cancels the request (navigation away, a newer request). The
+ * client's own timeout stays active either way, and a cancellation is reported
+ * as `AbortError` so callers can discard it instead of showing an error.
+ *
  * @param {string} path
  * @param {{
  *   method?: string,
  *   body?: unknown,
  *   headers?: Record<string, string>,
  *   timeoutMs?: number,
+ *   signal?: AbortSignal|null,
  *   fetchImpl?: typeof fetch,
  * }} [options]
  * @returns {Promise<Record<string, unknown>|null>} The parsed JSON body, or null for empty responses.
@@ -82,11 +87,27 @@ export async function request(
     body,
     headers = {},
     timeoutMs = DEFAULT_TIMEOUT_MS,
+    signal = null,
     fetchImpl = globalThis.fetch,
   } = {},
 ) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  /**
+   * Forwards a caller cancellation to the timeout controller so both share one
+   * signal; removed in `finally`.
+   *
+   * @returns {void}
+   */
+  const forwardAbort = () => controller.abort();
+  if (signal) {
+    if (signal.aborted) {
+      clearTimeout(timer);
+      throw new DOMException('Aborted', 'AbortError');
+    }
+    signal.addEventListener('abort', forwardAbort, { once: true });
+  }
 
   const url = resolveUrl(path);
   const absoluteUrl = /^https?:\/\//.test(url)
@@ -133,11 +154,15 @@ export async function request(
     if (error instanceof DataError) {
       throw error;
     }
+    if (signal?.aborted) {
+      throw new DOMException('Aborted', 'AbortError');
+    }
     if (controller.signal.aborted) {
       throw new DataError('timeout', { cause: error });
     }
     throw new DataError('network-error', { cause: error });
   } finally {
     clearTimeout(timer);
+    signal?.removeEventListener('abort', forwardAbort);
   }
 }
