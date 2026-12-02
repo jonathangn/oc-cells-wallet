@@ -1,0 +1,77 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout cells-wallet
+        uses: actions/checkout@v4
+        with:
+          path: cells-wallet
+
+      - name: Checkout fin-elements
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/oc-fin-elements
+          ref: main
+          path: fin-elements
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: cells-wallet/.nvmrc
+          cache: pnpm
+          cache-dependency-path: |
+            cells-wallet/pnpm-lock.yaml
+            fin-elements/pnpm-lock.yaml
+
+      - name: Install and build fin-elements
+        working-directory: fin-elements
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build
+
+      - name: Install cells-wallet
+        working-directory: cells-wallet
+        run: pnpm install --frozen-lockfile
+
+      - name: Build for GitHub Pages
+        working-directory: cells-wallet
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+        run: pnpm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: cells-wallet/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout cells-wallet
+        uses: actions/checkout@v4
+        with:
+          path: cells-wallet
+
+      - name: Checkout fin-elements
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/oc-fin-elements
+          # Test against the same Gitflow branch of the library as this PR targets.
+          ref: ${{ github.base_ref == 'main' && 'main' || 'develop' }}
+          path: fin-elements
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: cells-wallet/.nvmrc
+          cache: pnpm
+          cache-dependency-path: |
+            cells-wallet/pnpm-lock.yaml
+            fin-elements/pnpm-lock.yaml
+
+      - name: Cache Cypress binary
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('cells-wallet/pnpm-lock.yaml') }}
+
+      - name: Install and build fin-elements
+        working-directory: fin-elements
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build
+
+      - name: Install cells-wallet
+        working-directory: cells-wallet
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        working-directory: cells-wallet
+        run: pnpm run lint
+
+      - name: Check formatting
+        working-directory: cells-wallet
+        run: pnpm run format:check
+
+      - name: Unit tests
+        working-directory: cells-wallet
+        run: pnpm test
+
+      - name: Build
+        working-directory: cells-wallet
+        run: pnpm run build
+
+      - name: E2E tests
+        working-directory: cells-wallet
+        run: pnpm run e2e
