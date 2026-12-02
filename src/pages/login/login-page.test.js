@@ -143,6 +143,34 @@ describe('login page', () => {
     expect(page.otpInput().focus).toHaveBeenCalled();
   });
 
+  it('shows the loading state on the button while the code is requested', async () => {
+    let resolveRequest;
+    const auth = authManager();
+    auth.requestOtp = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          resolveRequest = resolve;
+        }),
+    );
+    const page = createPage({ auth });
+    page.documentValue = '1000000001';
+
+    page.handleDocumentSubmit();
+    await page.updateComplete;
+
+    const button = page.renderRoot.querySelector('form fin-button');
+    expect(button.loading).toBe(true);
+    expect(button.disabled).toBe(true);
+
+    resolveRequest({
+      challengeId: 'otp-1',
+      maskedDestination: '+57 ••• ••• 1234',
+      expiresInSeconds: 120,
+      resendAfterSeconds: 30,
+    });
+    await vi.waitFor(() => expect(page.flowState.phase).toBe('code'));
+  });
+
   it('submits the document with Enter', async () => {
     const auth = authManager();
     const page = createPage({ auth });
