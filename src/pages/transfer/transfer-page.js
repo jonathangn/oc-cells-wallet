@@ -4,6 +4,7 @@ import 'fin-elements/fin-button';
 import 'fin-elements/fin-input';
 import 'fin-elements/fin-select';
 import 'fin-elements/fin-stepper';
+import { navigate } from '@open-cells/core';
 import { css, html, nothing, unsafeCSS } from 'lit';
 import { accountsManager } from '../../data/accounts-manager.js';
 import { beneficiariesManager } from '../../data/beneficiaries-manager.js';
@@ -85,6 +86,7 @@ export class TransferPage extends CwPage {
     this.accountsManager = accountsManager;
     this.beneficiariesManager = beneficiariesManager;
     this.transfersManager = transfersManager;
+    this.navigate = navigate;
     /** @type {'loading'|'ready'|'error'|'empty'} */
     this.dataState = 'loading';
     /** @type {Array<Record<string, unknown>>} */

@@ -1,0 +1,112 @@
+# language: es
+Característica: Transferir dinero
+
+  Antecedentes:
+    Dado que la aplicación está servida con una sesión
+
+  Escenario: Transferencia exitosa a un beneficiario
+    Cuando abro la página de transferencia
+    Y completo el origen y el monto
+    Y elijo un beneficiario y continúo
+    Entonces veo el paso 3 con el resumen enmascarado
+    Cuando confirmo la transferencia
+    Entonces veo el comprobante de la transferencia
+    Cuando vuelvo a mis cuentas
+    Entonces se muestra el saldo actualizado y el primer movimiento es la transferencia
+
+  Escenario: Transferencia a una cuenta propia
+    Cuando abro la página de transferencia
+    Y completo el origen y el monto
+    Y elijo una cuenta propia y continúo
+    Cuando confirmo la transferencia
+    Entonces veo el comprobante de la transferencia
+
+  Escenario: Validaciones del paso 1
+    Cuando abro la página de transferencia
+    Y completo el origen y el monto
+    Entonces veo el paso 2 con el foco en su encabezado
+
+  Escenario: Saldo insuficiente
+    Cuando abro la página de transferencia
+    Y elijo la cuenta corriente
+    Y escribo un monto mayor a su saldo
+    Entonces permanezco en el paso 1 con el error de saldo insuficiente
+
+  Escenario: Límite por transferencia
+    Cuando abro la página de transferencia
+    Y completo el origen y un monto de 6000000
+    Entonces permanezco en el paso 1 con el error en el monto
+
+  Escenario: Beneficiario bloqueado
+    Cuando abro la página de transferencia
+    Y completo el origen y el monto
+    Y elijo el beneficiario bloqueado
+    Cuando confirmo la transferencia
+    Entonces vuelvo al paso 2 con el error en el destinatario
+
+  Escenario: Doble clic
+    Cuando abro la página de transferencia
+    Y completo el origen y el monto
+    Y elijo un beneficiario y continúo
+    Cuando confirmo la transferencia dos veces seguidas
+    Entonces veo el comprobante de la transferencia
+    Cuando vuelvo a mis cuentas
+    Entonces se muestra el saldo actualizado y el primer movimiento es la transferencia
+
+  Escenario: Reintento tras respuesta perdida
+    Dado que abro la transferencia con el escenario "transfer-lost-response"
+    Cuando completo el origen y el monto
+    Y elijo un beneficiario y continúo
+    Y confirmo la transferencia
+    Entonces veo el error del servidor con reintento en el paso 3
+    Entonces veo el comprobante de la transferencia
+
+  Escenario: Error del servidor al confirmar
+    Dado que abro la transferencia con el escenario "server-error"
+    Entonces veo el error al preparar la transferencia
+
+  Escenario: Sin cuentas elegibles
+    Dado que abro la transferencia con el escenario "empty"
+    Entonces veo el aviso de que no tengo cuentas desde las cuales transferir
+
+  Escenario: Salida confirmada
+    Cuando abro la página de transferencia
+    Y completo el origen y el monto
+    Y intento salir de la transferencia
+    Entonces aparece el diálogo de salida
+    Cuando elijo salir del flujo
+    Entonces veo el dashboard
+
+  Escenario: Salida cancelada
+    Cuando abro la página de transferencia
+    Y completo el origen y el monto
+    Y intento salir de la transferencia
+    Entonces aparece el diálogo de salida
+    Cuando elijo seguir en la página
+    Entonces sigo en la transferencia con los datos escritos
+
+  Escenario: Recorrido solo con teclado
+    Cuando abro la página de transferencia
+    Y completo el flujo con el teclado
+    Entonces veo el comprobante de la transferencia
+    Y el foco nunca quedó en el body
+
+  Escenario: Transferencia accesible en ambos temas
+    Cuando abro la página de transferencia
+    Y completo el origen y el monto
+    Y activo el tema claro
+    Entonces la página no tiene violaciones graves de accesibilidad
+    Cuando activo el tema oscuro
+    Entonces la página no tiene violaciones graves de accesibilidad
+
+  Escenario: Diálogo de salida accesible
+    Cuando abro la página de transferencia
+    Y completo el origen y el monto
+    Y intento salir de la transferencia
+    Y activo el tema oscuro
+    Entonces la página no tiene violaciones graves de accesibilidad
+
+  Escenario: Transferencia en inglés
+    Cuando abro la página de transferencia
+    Y cambio el idioma a inglés
+    Entonces veo la transferencia en inglés
