@@ -178,7 +178,7 @@ export class LoginPage extends CwPage {
 
     if (state.phase === 'error' && phaseChanged) {
       this.stopCountdowns();
-      announce(this.errorMessage(state.error));
+      announce(this.errorMessage(state.error), { politeness: 'assertive' });
       this.__focusHeading = true;
     }
 
@@ -196,7 +196,7 @@ export class LoginPage extends CwPage {
     if (state.error?.code === 'invalid-code') {
       this.currentCode = '';
       this.otpError = this.invalidCodeMessage(state.error.attemptsLeft);
-      announce(this.otpError);
+      announce(this.otpError, { politeness: 'assertive' });
       this.__clearCode = true;
     }
 
@@ -318,7 +318,7 @@ export class LoginPage extends CwPage {
     if (!isValidDocument(this.documentValue)) {
       this.documentError = msg('cw.login.document.invalid');
       this.__focusDocument = true;
-      announce(this.documentError);
+      announce(this.documentError, { politeness: 'assertive' });
       this.requestUpdate();
       return;
     }
