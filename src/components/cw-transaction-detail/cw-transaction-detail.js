@@ -154,6 +154,8 @@ export class CwTransactionDetail extends LitElement {
     super();
     /** @type {Record<string, unknown>|null} */
     this.transaction = null;
+    /** @type {Element|null} */
+    this.__returnFocus = null;
   }
 
   /**
@@ -170,9 +172,13 @@ export class CwTransactionDetail extends LitElement {
    * the content instead of calling it twice.
    *
    * @param {Record<string, unknown>} transaction
+   * @param {{returnFocus?: Element|null}} [options] Element to focus on close;
+   *   the currently focused one when omitted. Pages pass the row that opened the
+   *   dialog, because a programmatic activation does not move focus.
    * @returns {void}
    */
-  open(transaction) {
+  open(transaction, { returnFocus = null } = {}) {
+    this.__returnFocus = returnFocus ?? this.__deepActiveElement();
     this.transaction = transaction ?? null;
     this.updateComplete.then(() => {
       const dialog = this.dialog;
@@ -208,6 +214,35 @@ export class CwTransactionDetail extends LitElement {
     this.dispatchEvent(
       new CustomEvent('cw-transaction-detail-close', { bubbles: true, composed: true }),
     );
+    this.restoreFocus();
+  }
+
+  /**
+   * Follows the active element down through open shadow roots.
+   *
+   * @returns {Element|null}
+   */
+  __deepActiveElement() {
+    let active = this.ownerDocument?.activeElement ?? null;
+    while (active?.shadowRoot?.activeElement) {
+      active = active.shadowRoot.activeElement;
+    }
+    return active;
+  }
+
+  /**
+   * Returns focus to the element that opened the dialog. The browser restores it
+   * only within the same tree, and a movement row lives in a shadow root, so the
+   * element is remembered and focused explicitly.
+   *
+   * @returns {void}
+   */
+  restoreFocus() {
+    const target = this.__returnFocus;
+    this.__returnFocus = null;
+    if (target && typeof target.focus === 'function' && target.isConnected) {
+      target.focus();
+    }
   }
 
   /**
@@ -225,15 +260,17 @@ export class CwTransactionDetail extends LitElement {
   }
 
   /**
-   * Keeps Escape working even when focus is inside a control: the native dialog
-   * fires `close`, and this handler only prevents double handling.
+   * Closes on Escape. The native dialog already does this for real key events;
+   * handling it here keeps the behaviour deterministic for synthetic events
+   * (tests) and when focus sits inside a nested shadow root.
    *
    * @param {KeyboardEvent} event
    * @returns {void}
    */
   handleKeydown(event) {
     if (event.key === 'Escape') {
-      event.stopPropagation();
+      event.preventDefault();
+      this.close();
     }
   }
 
@@ -248,8 +285,9 @@ export class CwTransactionDetail extends LitElement {
         aria-labelledby="cw-transaction-detail-title"
         @close=${this.handleClose}
         @click=${this.handleClick}
+        @keydown=${this.handleKeydown}
       >
-        <div class="content" @keydown=${this.handleKeydown}>
+        <div class="content">
           ${
             transaction
               ? html`

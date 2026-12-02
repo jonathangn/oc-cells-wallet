@@ -259,7 +259,7 @@ describe('account detail page', () => {
 
     page.handleTransactionSelect({ detail: { transaction: TRANSACTIONS[0] } });
 
-    expect(open).toHaveBeenCalledWith(TRANSACTIONS[0]);
+    expect(open).toHaveBeenCalledWith(TRANSACTIONS[0], expect.anything());
   });
 
   it('renders the back link and states in English', async () => {

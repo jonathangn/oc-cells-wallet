@@ -173,6 +173,33 @@ describe('cw-transaction-detail', () => {
     expect(element.renderRoot.querySelector('dialog').open).toBe(true);
   });
 
+  it('returns focus to the element that opened it', async () => {
+    await useLanguage('es');
+    const opener = document.createElement('button');
+    document.body.appendChild(opener);
+    const element = await mount();
+    opener.focus();
+    element.open(EXPENSE);
+    await element.updateComplete;
+
+    element.close();
+    await Promise.resolve();
+
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('closes on Escape from a synthetic event too', async () => {
+    await useLanguage('es');
+    const element = await mount();
+    element.open(EXPENSE);
+    await element.updateComplete;
+
+    const dialog = element.renderRoot.querySelector('dialog');
+    dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    expect(dialog.open).toBe(false);
+  });
+
   it('does not show a full account number even when the movement carries one', async () => {
     await useLanguage('es');
     const element = await mount();

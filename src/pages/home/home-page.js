@@ -303,8 +303,10 @@ export class HomePage extends CwPage {
    * @returns {void}
    */
   handleTransactionSelect(event) {
-    const dialog = this.renderRoot.querySelector('cw-transaction-detail');
-    dialog?.open(event.detail?.transaction ?? {});
+    const origin = event.composedPath?.()[0] ?? event.target;
+    this.renderRoot.querySelector('cw-transaction-detail')?.open(event.detail?.transaction ?? {}, {
+      returnFocus: origin instanceof Element ? origin : null,
+    });
   }
 
   /**

@@ -228,7 +228,10 @@ export class AccountDetailPage extends CwPage {
    * @returns {void}
    */
   handleTransactionSelect(event) {
-    this.renderRoot.querySelector('cw-transaction-detail')?.open(event.detail?.transaction ?? {});
+    const origin = event.composedPath?.()[0] ?? event.target;
+    this.renderRoot.querySelector('cw-transaction-detail')?.open(event.detail?.transaction ?? {}, {
+      returnFocus: origin instanceof Element ? origin : null,
+    });
   }
 
   /**

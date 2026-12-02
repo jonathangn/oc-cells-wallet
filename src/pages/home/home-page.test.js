@@ -368,7 +368,7 @@ describe('home dashboard', () => {
 
     page.handleTransactionSelect({ detail: { transaction: TRANSACTIONS[0] } });
 
-    expect(open).toHaveBeenCalledWith(TRANSACTIONS[0]);
+    expect(open).toHaveBeenCalledWith(TRANSACTIONS[0], expect.anything());
   });
 
   it('links to the movements of the selected account and to the transfer', async () => {
