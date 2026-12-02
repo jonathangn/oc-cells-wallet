@@ -51,6 +51,14 @@
   - **Limitación conocida (no verificable en este entorno):** la revisión manual con lector de pantalla y en dispositivo móvil, incluido el autocompletado del SMS, requiere hardware y un lector real. Queda documentada en el PR y sin marcar hasta que se haga.
 - [x] 7.3 Verificación final: ejecutar `pnpm run lint`, `pnpm run format:check`, `pnpm test`, `pnpm run build` y `pnpm run e2e`; verificar que todo termina en verde localmente y en GitHub Actions
 
+## Estado al archivar (2026-12-02)
+
+- Integrado en `develop` con el PR jonathangn/oc-cells-wallet#2 (`385cecf`). El CI de GitHub Actions pasó en el último commit del PR (ejecución 46926897812: lint, formato, pruebas unitarias, build y E2E).
+- Verificación local sobre `develop` en verde: `pnpm run lint`, `pnpm run format:check`, `pnpm test` (138 pruebas en 26 archivos), `pnpm run build`, `pnpm run e2e` (31 escenarios, 22 de ellos en `login.feature`) y `openspec validate --strict`.
+- El anuncio del bloqueo con rol de alerta (decisión 12) llegó después del merge del PR #2 y entró con el PR jonathangn/oc-cells-wallet#3 (`7a78e1c`). Ese PR se integró sin ejecución de CI por una caída de GitHub Actions; la verificación local estaba en verde.
+- El fallo intermitente de axe (`color-contrast` al cambiar de tema) se mitigó congelando las transiciones antes de la auditoría; el paso imprime la regla, el nodo y el resumen si vuelve a fallar.
+- 7.2 sigue pendiente como limitación conocida: falta la revisión manual con lector de pantalla y en móvil real, incluido si el lector detecta el cambio de rol de la región `#cw-announcer`.
+
 ## Workflow follow-up
 
 - Resumir lo entregado y las pruebas que lo cubren antes de archivar el cambio.
