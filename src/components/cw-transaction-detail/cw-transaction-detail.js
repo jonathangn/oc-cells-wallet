@@ -61,7 +61,7 @@ function categoryLabel(category) {
  * that was focused when it opened. A click on the backdrop is detected by
  * comparing the click target with the dialog itself.
  *
- * @customElement cw-transaction-detail
+ * Custom element: `cw-transaction-detail`.
  *
  * @fires cw-transaction-detail-close - When the dialog closes, for any reason.
  */

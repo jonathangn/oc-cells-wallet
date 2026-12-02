@@ -44,10 +44,13 @@ async function useLanguage(language) {
 /**
  * Creates and connects the dialog.
  *
- * @returns {Promise<any>}
+ * @returns {Promise<HTMLElement & {open: (transaction: Record<string, unknown>) => void, close: () => void}>}
  */
 async function mount() {
-  const element = document.createElement('cw-transaction-detail');
+  const element =
+    /** @type {HTMLElement & {open: (transaction: Record<string, unknown>) => void, close: () => void}} */ (
+      document.createElement('cw-transaction-detail')
+    );
   document.body.appendChild(element);
   await element.updateComplete;
   return element;
