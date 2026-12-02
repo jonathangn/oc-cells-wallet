@@ -50,7 +50,7 @@
 
 - [x] 8.1 Actualizar `README.md` (dashboard, rutas, canal `ch-selected-account`, escenarios de simulación de cuentas); verificar siguiendo el README en un checkout limpio
 - [ ] 8.2 Verificación manual con un lector de pantalla (VoiceOver o NVDA) de tarjetas, selección de cuenta, lista de movimientos y diálogo, y en móvil; registrar el resultado en el PR y verificar que no queda ningún caso abierto o que se documenta como limitación
-- [ ] 8.3 Verificación final: ejecutar `pnpm run lint`, `pnpm run format:check`, `pnpm test`, `pnpm run build` y `pnpm run e2e`; verificar que todo termina en verde localmente y en GitHub Actions
+- [x] 8.3 Verificación final: ejecutar `pnpm run lint`, `pnpm run format:check`, `pnpm test`, `pnpm run build` y `pnpm run e2e`; verificar que todo termina en verde localmente y en GitHub Actions
 
 ## Known limitations
 
