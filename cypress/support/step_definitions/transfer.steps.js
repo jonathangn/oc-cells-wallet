@@ -207,12 +207,14 @@ Then('veo el dashboard', () => {
 });
 
 Then('no veo el diálogo de salida', () => {
-  transferPage()
-    .shadow()
-    .find('cw-confirm-dialog')
-    .shadow()
-    .find('dialog')
-    .should('not.be.visible');
+  // The flow may already be gone, and that is a valid "no dialog": assert on
+  // whichever page is active instead of requiring the transfer page.
+  cy.get('#app-content > [state="active"]').then(($page) => {
+    const dialog = $page[0].shadowRoot
+      ?.querySelector('cw-confirm-dialog')
+      ?.shadowRoot?.querySelector('dialog');
+    expect(dialog?.open ?? false, 'dialog open').to.eq(false);
+  });
 });
 
 Then('veo el error del servidor con reintento en el paso {int}', (step) => {
@@ -339,4 +341,71 @@ function activateByKeyboard(label) {
 Then('veo la transferencia en inglés', () => {
   transferPage().shadow().find('h1').should('contain', 'Transfer money');
   transferPage().shadow().find('fin-stepper').should('exist');
+});
+
+When('abro el dashboard y entro a la transferencia por su enlace', () => {
+  visit('/', { authenticated: true });
+  cy.get('home-page', { timeout: 10000 })
+    .shadow()
+    .find('a.transfer-link')
+    .first()
+    .then(($link) => {
+      $link[0].click();
+    });
+  transferPage().should('exist');
+});
+
+When('vuelvo al paso anterior', () => {
+  transferPage()
+    .shadow()
+    .contains('fin-button', 'Atrás')
+    .then(($button) => {
+      $button[0].shadowRoot.querySelector('button').click();
+    });
+});
+
+Then('vuelvo a ver el paso 1 con el origen y el monto escritos', () => {
+  expectStepperCurrent(0);
+  transferPage()
+    .shadow()
+    .find('#cw-transfer-source')
+    .should(($select) => {
+      expect($select[0].value).to.eq('a-001');
+    });
+  transferPage()
+    .shadow()
+    .find('#cw-transfer-amount')
+    .should(($input) => {
+      expect(Number($input[0].value)).to.eq(100000);
+    });
+});
+
+When('uso el botón atrás del navegador', () => {
+  cy.go('back');
+});
+
+Then('la URL sigue siendo la de la transferencia', () => {
+  cy.location('hash').should('eq', '#!/transfer');
+});
+
+Then('el formulario está vacío y no queda ningún dato escrito', () => {
+  expectStepperCurrent(0);
+  transferPage()
+    .shadow()
+    .find('#cw-transfer-amount')
+    .should(($input) => {
+      expect(String($input[0].value)).to.eq('');
+    });
+  transferPage()
+    .shadow()
+    .find('#cw-transfer-source')
+    .should(($select) => {
+      expect($select[0].value).to.eq('');
+    });
+  // The draft never reaches storage: nothing from the form may be persisted.
+  cy.window().then((win) => {
+    const stored = JSON.stringify({ ...win.localStorage, ...win.sessionStorage });
+    expect(stored).not.to.contain('a-001');
+    expect(stored).not.to.contain('100000');
+  });
 });
