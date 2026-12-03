@@ -22,14 +22,17 @@ function settleTransitions(doc) {
     animation: none !important;
   }`;
 
+  // Every call walks the whole tree. A page can render new components after an
+  // earlier freeze (the transfer form's next step does), so stopping at a root
+  // that already has the style would leave their shadow roots transitioning.
+  // Adding the style to a root mid-transition also cancels that transition.
   const applyTo = (root) => {
-    if (root.querySelector('style[data-cy-settle]')) {
-      return;
+    if (!root.querySelector('style[data-cy-settle]')) {
+      const style = doc.createElement('style');
+      style.setAttribute('data-cy-settle', 'true');
+      style.textContent = css;
+      (root.head ?? root).appendChild(style);
     }
-    const style = doc.createElement('style');
-    style.setAttribute('data-cy-settle', 'true');
-    style.textContent = css;
-    (root.head ?? root).appendChild(style);
 
     for (const element of root.querySelectorAll('*')) {
       if (element.shadowRoot) {
