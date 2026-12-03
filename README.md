@@ -253,9 +253,14 @@ scroll at 320 px.
 
 `visit()` pins the starting theme as well as the language. Without that, the suite followed the
 machine's `prefers-color-scheme`: on a dark desktop every scenario started dark, a switch to light
-only exercised a dark→light transition, and axe could read a color mid-transition. The audit
-freezes transitions in the document **and every open shadow root** before switching the theme and
-before measuring, so the colors it reads are always the final ones.
+only exercised a dark→light transition, and axe could read a color mid-transition. Each affected
+feature still exercises dark→light explicitly, with a scenario that starts from
+`visit(..., { theme: 'dark' })`. The audit freezes transitions in the document **and every open
+shadow root** before switching the theme and before measuring, so the colors it reads are always
+the final ones.
+
+`visit()` also starts from `about:blank`: a `cy.visit` whose URL differs only in the hash does not
+reload, so `onBeforeLoad` would not run and a seeded theme or session would be silently ignored.
 
 ## Git workflow
 
