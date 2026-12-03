@@ -80,6 +80,14 @@ Característica: Mis cuentas
     Y activo el tema oscuro
     Entonces la página no tiene violaciones graves de accesibilidad
 
+  Escenario: Dashboard que arranca en oscuro y cambia a claro
+    Dado que abro el dashboard con el tema oscuro
+    Y espero a que se carguen mis cuentas
+    Y el tema aplicado es oscuro
+    Cuando activo el tema claro
+    Y el tema aplicado es claro
+    Entonces la página no tiene violaciones graves de accesibilidad
+
   Escenario: Detalle de cuenta accesible en ambos temas
     Cuando abro el dashboard
     Y espero a que se carguen mis cuentas

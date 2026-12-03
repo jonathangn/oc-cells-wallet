@@ -219,3 +219,7 @@ Then('la página está traducida al inglés', () => {
   homePage().shadow().find('h1').should('have.text', 'My accounts');
   homePage().shadow().find('a.transfer-link').should('contain', 'Make a transfer');
 });
+
+Given('que abro el dashboard con el tema oscuro', () => {
+  visit('/', { authenticated: true, theme: 'dark' });
+});

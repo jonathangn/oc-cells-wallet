@@ -207,12 +207,14 @@ Then('veo el dashboard', () => {
 });
 
 Then('no veo el diálogo de salida', () => {
-  transferPage()
-    .shadow()
-    .find('cw-confirm-dialog')
-    .shadow()
-    .find('dialog')
-    .should('not.be.visible');
+  // The flow may already be gone, and that is a valid "no dialog": assert on
+  // whichever page is active instead of requiring the transfer page.
+  cy.get('#app-content > [state="active"]').then(($page) => {
+    const dialog = $page[0].shadowRoot
+      ?.querySelector('cw-confirm-dialog')
+      ?.shadowRoot?.querySelector('dialog');
+    expect(dialog?.open ?? false, 'dialog open').to.eq(false);
+  });
 });
 
 Then('veo el error del servidor con reintento en el paso {int}', (step) => {
@@ -339,4 +341,102 @@ function activateByKeyboard(label) {
 Then('veo la transferencia en inglés', () => {
   transferPage().shadow().find('h1').should('contain', 'Transfer money');
   transferPage().shadow().find('fin-stepper').should('exist');
+});
+
+When('abro el dashboard y entro a la transferencia por su enlace', () => {
+  visit('/', { authenticated: true });
+  cy.get('home-page', { timeout: 10000 })
+    .shadow()
+    .find('a.transfer-link')
+    .first()
+    .then(($link) => {
+      $link[0].click();
+    });
+  transferPage().should('exist');
+});
+
+When('vuelvo al paso anterior', () => {
+  transferPage()
+    .shadow()
+    .contains('fin-button', 'Atrás')
+    .then(($button) => {
+      $button[0].shadowRoot.querySelector('button').click();
+    });
+});
+
+Then('vuelvo a ver el paso 1 con el origen y el monto escritos', () => {
+  expectStepperCurrent(0);
+  transferPage()
+    .shadow()
+    .find('#cw-transfer-source')
+    .should(($select) => {
+      expect($select[0].value).to.eq('a-001');
+    });
+  transferPage()
+    .shadow()
+    .find('#cw-transfer-amount')
+    .should(($input) => {
+      expect(Number($input[0].value)).to.eq(100000);
+    });
+});
+
+When('uso el botón atrás del navegador', () => {
+  cy.go('back');
+});
+
+Then('la URL sigue siendo la de la transferencia', () => {
+  cy.location('hash').should('eq', '#!/transfer');
+});
+
+When('guardo el almacenamiento actual', () => {
+  cy.window().then((win) => {
+    /**
+     * @param {Storage} storage
+     * @returns {Record<string, string>}
+     */
+    const dump = (storage) =>
+      Object.fromEntries(Object.keys(storage).map((key) => [key, storage.getItem(key)]));
+    // An alias, not a window property: the reload below is a new document.
+    cy.wrap({ local: dump(win.localStorage), session: dump(win.sessionStorage) }).as(
+      'storageBefore',
+    );
+  });
+});
+
+Then('el formulario está vacío y no queda ningún dato escrito', () => {
+  expectStepperCurrent(0);
+  transferPage()
+    .shadow()
+    .find('#cw-transfer-amount')
+    .should(($input) => {
+      expect(String($input[0].value)).to.eq('');
+    });
+  transferPage()
+    .shadow()
+    .find('#cw-transfer-source')
+    .should(($select) => {
+      expect($select[0].value).to.eq('');
+    });
+
+  // Structural, not a search for the typed values: the draft must leave storage
+  // exactly as it was. Comparing snapshots also covers keys added later (a
+  // persisted selection, for instance) and cannot false-fail on a timestamp that
+  // happens to contain the amount.
+  cy.get('@storageBefore').then((before) => {
+    cy.window().then((win) => {
+      /**
+       * @param {Storage} storage
+       * @returns {Record<string, string>}
+       */
+      const dump = (storage) =>
+        Object.fromEntries(Object.keys(storage).map((key) => [key, storage.getItem(key)]));
+      expect({ local: dump(win.localStorage), session: dump(win.sessionStorage) }).to.deep.eq(
+        before,
+      );
+    });
+  });
+});
+
+Given('que abro la transferencia con el tema oscuro', () => {
+  visit('/#!/transfer', { authenticated: true, theme: 'dark' });
 });

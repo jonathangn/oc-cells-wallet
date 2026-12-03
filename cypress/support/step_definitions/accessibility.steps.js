@@ -1,10 +1,5 @@
-import { Then, When } from '@badeball/cypress-cucumber-preprocessor';
+import { Given, Then, When } from '@badeball/cypress-cucumber-preprocessor';
 import { visit } from '../visit.js';
-
-/**
- * Longest color transition in fin-elements, plus a margin.
- */
-const TRANSITION_SETTLE_MS = 250;
 
 function themeSelect() {
   return cy.get('cw-app-header').shadow().find('fin-select').eq(0);
@@ -27,14 +22,17 @@ function settleTransitions(doc) {
     animation: none !important;
   }`;
 
+  // Every call walks the whole tree. A page can render new components after an
+  // earlier freeze (the transfer form's next step does), so stopping at a root
+  // that already has the style would leave their shadow roots transitioning.
+  // Adding the style to a root mid-transition also cancels that transition.
   const applyTo = (root) => {
-    if (root.querySelector('style[data-cy-settle]')) {
-      return;
+    if (!root.querySelector('style[data-cy-settle]')) {
+      const style = doc.createElement('style');
+      style.setAttribute('data-cy-settle', 'true');
+      style.textContent = css;
+      (root.head ?? root).appendChild(style);
     }
-    const style = doc.createElement('style');
-    style.setAttribute('data-cy-settle', 'true');
-    style.textContent = css;
-    (root.head ?? root).appendChild(style);
 
     for (const element of root.querySelectorAll('*')) {
       if (element.shadowRoot) {
@@ -43,7 +41,7 @@ function settleTransitions(doc) {
     }
   };
 
-  applyTo(doc.head ?? doc);
+  applyTo(doc);
 }
 
 /**
@@ -56,11 +54,6 @@ function selectTheme(theme) {
   cy.document().then((doc) => settleTransitions(doc));
   themeSelect().shadow().find('select').select(theme, { force: true });
   cy.get('html').should('have.attr', 'data-fin-theme', theme);
-  // Controls transition their colors over 150 ms. Headless Electron can report a
-  // halfway color to axe if the audit starts during that window, which showed up
-  // as a #4f8ef1 background (the midpoint between the light and dark primary).
-  // Let the transition finish before anything reads the colors.
-  cy.wait(TRANSITION_SETTLE_MS);
 }
 
 When('activo el tema claro', () => {
@@ -112,3 +105,23 @@ Then('no hay desplazamiento horizontal', () => {
     expect(doc.documentElement.scrollWidth).to.be.at.most(320);
   });
 });
+
+Given('que abro la aplicación con el tema oscuro', () => {
+  visit('/', { authenticated: true, theme: 'dark' });
+});
+
+/**
+ * Reads the theme actually applied to the document. Literal sentences rather than
+ * `{string}`, because these carry no quotes, and registered once: the preprocessor
+ * matches regardless of the keyword, so registering them per keyword resolves to
+ * several definitions.
+ *
+ * @param {string} theme
+ * @returns {void}
+ */
+function appliedTheme(theme) {
+  cy.get('html').should('have.attr', 'data-fin-theme', theme);
+}
+
+Then('el tema aplicado es oscuro', () => appliedTheme('dark'));
+Then('el tema aplicado es claro', () => appliedTheme('light'));

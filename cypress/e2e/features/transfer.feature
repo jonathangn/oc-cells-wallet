@@ -61,7 +61,9 @@ Característica: Transferir dinero
     Entonces veo el error del servidor con reintento en el paso 3
     Entonces veo el comprobante de la transferencia
 
-  Escenario: Error del servidor al confirmar
+  Escenario: Error al preparar la transferencia
+    # The loading error. A failure while confirming is covered by "Reintento tras
+    # respuesta perdida", which is the only simulated scenario that fails a send.
     Dado que abro la transferencia con el escenario "server-error"
     Entonces veo el error al preparar la transferencia
 
@@ -85,6 +87,34 @@ Característica: Transferir dinero
     Cuando elijo seguir en la página
     Entonces sigo en la transferencia con los datos escritos
 
+  Escenario: Volver conservando datos
+    Cuando abro la página de transferencia
+    Y completo el origen y el monto
+    Y vuelvo al paso anterior
+    Entonces vuelvo a ver el paso 1 con el origen y el monto escritos
+
+  Escenario: Atrás con datos pendientes
+    Cuando abro el dashboard y entro a la transferencia por su enlace
+    Y completo el origen y el monto
+    Cuando uso el botón atrás del navegador
+    Entonces aparece el diálogo de salida
+    Y la URL sigue siendo la de la transferencia
+    Cuando elijo seguir en la página
+    Entonces sigo en la transferencia con los datos escritos
+
+  Escenario: Atrás sin datos pendientes
+    Cuando abro el dashboard y entro a la transferencia por su enlace
+    Cuando uso el botón atrás del navegador
+    Entonces veo el dashboard
+    Y no veo el diálogo de salida
+
+  Escenario: Datos sensibles al recargar
+    Cuando abro la página de transferencia
+    Y guardo el almacenamiento actual
+    Y completo el origen y el monto
+    Y recargo la página
+    Entonces el formulario está vacío y no queda ningún dato escrito
+
   Escenario: Recorrido solo con teclado
     Cuando abro la página de transferencia
     Y completo el flujo con el teclado
@@ -97,6 +127,14 @@ Característica: Transferir dinero
     Y activo el tema claro
     Entonces la página no tiene violaciones graves de accesibilidad
     Cuando activo el tema oscuro
+    Entonces la página no tiene violaciones graves de accesibilidad
+
+  Escenario: Transferencia que arranca en oscuro y cambia a claro
+    Dado que abro la transferencia con el tema oscuro
+    Y completo el origen y el monto
+    Y el tema aplicado es oscuro
+    Cuando activo el tema claro
+    Y el tema aplicado es claro
     Entonces la página no tiene violaciones graves de accesibilidad
 
   Escenario: Diálogo de salida accesible

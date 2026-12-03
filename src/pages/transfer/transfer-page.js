@@ -30,16 +30,6 @@ const STEP_KEYS = [
 ];
 
 /**
- * Location of the page inside the app, used to restore the hash after refusing
- * to leave.
- *
- * @returns {string}
- */
-function currentHash() {
-  return '#!/transfer';
-}
-
-/**
  * Masks an account number, keeping the last four digits.
  *
  * @param {string} number
@@ -123,7 +113,6 @@ export class TransferPage extends CwPage {
 
     this.__leaveHandler = createLeaveConfirmation({
       pageName: 'transfer',
-      currentHash,
       confirm: () => this.askBeforeLeaving(),
     });
     this.pageController.subscribe(INTERCEPTED_NAVIGATION_CHANNEL, (payload) => {

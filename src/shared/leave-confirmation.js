@@ -28,32 +28,17 @@ export function readInterceptedNavigation(payload) {
 }
 
 /**
- * Restores the URL of the current page after the browser changed the hash for a
- * cancelled navigation. The back button is the only case that leaves a wrong
- * hash, because a redirect-less interception simply cancels the navigation.
- *
- * @param {string} expectedHash For example `#!/transfer`.
- * @param {{history?: History, location?: Location}} [options]
- * @returns {void}
- */
-export function restoreHash(
-  expectedHash,
-  { history = globalThis.history, location = globalThis.location } = {},
-) {
-  if (!expectedHash || !history || !location) {
-    return;
-  }
-  if (location.hash !== expectedHash) {
-    history.replaceState(null, '', expectedHash);
-  }
-}
-
-/**
  * Wires the intercepted-navigation channel to a confirmation dialog.
  *
- * `onConfirm` decides whether the person may leave: when it resolves true, the
- * guard is released and the app navigates to the original destination; when it
- * resolves false, the URL is restored to the current page.
+ * When the person confirms, the guard is released and the app navigates to the
+ * original destination; when they stay, nothing else happens.
+ *
+ * Nothing restores the URL on "stay", and that is deliberate: an E2E test drives
+ * the browser's back button with a draft and shows the hash never changes
+ * (`#!/transfer` before and after, `history.replaceState` never called), because
+ * cancelling the navigation also cancels the hash change. The former
+ * `history.replaceState` patch was dead code and is gone; "Atrás con datos
+ * pendientes" now guards that behaviour.
  *
  * The caller subscribes to `INTERCEPTED_NAVIGATION_CHANNEL` with the returned
  * handler; this factory keeps only the decision and the navigation so the page
@@ -61,20 +46,12 @@ export function restoreHash(
  *
  * @param {{
  *   pageName: string,
- *   currentHash: () => string,
  *   confirm: (navigation: {to: {page: string, params?: Record<string, string>}}) => Promise<boolean>,
  *   navigateImpl?: typeof navigate,
- *   restore?: typeof restoreHash,
  * }} options
  * @returns {(payload: unknown) => Promise<void>} Handler, exported for tests.
  */
-export function createLeaveConfirmation({
-  pageName,
-  currentHash,
-  confirm,
-  navigateImpl = navigate,
-  restore = restoreHash,
-}) {
+export function createLeaveConfirmation({ pageName, confirm, navigateImpl = navigate }) {
   /**
    * @param {unknown} payload
    * @returns {Promise<void>}
@@ -89,9 +66,6 @@ export function createLeaveConfirmation({
     if (confirmed) {
       release(pageName);
       navigateImpl(navigation.to.page, navigation.to.params ?? {});
-      return;
     }
-
-    restore(currentHash());
   };
 }
