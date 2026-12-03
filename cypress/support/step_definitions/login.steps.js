@@ -54,7 +54,10 @@ Given('inicié sesión como el usuario de demostración', () => {
   visit('/login', { authenticated: false });
   enterDocument('1000000001');
   enterCode('123456');
-  cy.get('home-page').shadow().find('h1').should('contain.text', 'Ana Pérez');
+  cy.get('home-page', { timeout: 10000 })
+    .shadow()
+    .find('.greeting')
+    .should('contain.text', 'Ana Pérez');
 });
 
 When('ingreso el documento {string}', (document) => {
@@ -246,7 +249,7 @@ Then('veo el mensaje {string}', (message) => {
 });
 
 Then('veo el saludo con {string}', (name) => {
-  cy.get('home-page', { timeout: 10000 }).shadow().find('h1').should('contain.text', name);
+  cy.get('home-page', { timeout: 10000 }).shadow().find('.greeting').should('contain.text', name);
 });
 
 Then('la URL es el login', () => {

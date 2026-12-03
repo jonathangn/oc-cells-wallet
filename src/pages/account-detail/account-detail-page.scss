@@ -1,0 +1,34 @@
+:host {
+  display: block;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: var(--fin-spacing-lg);
+  font-family: var(--fin-font-family);
+  color: var(--fin-color-text);
+}
+
+h1 {
+  margin: 0 0 var(--fin-spacing-md);
+  font-size: var(--fin-font-size-3xl);
+  line-height: var(--fin-line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+h1:focus-visible,
+a:focus-visible {
+  outline: var(--fin-focus-ring-width) var(--fin-focus-ring-style) var(--fin-focus-ring-color);
+  outline-offset: var(--fin-focus-ring-offset);
+}
+
+fin-account-card,
+fin-transaction-list {
+  display: block;
+  margin-bottom: var(--fin-spacing-lg);
+}
+
+.back {
+  display: inline-block;
+  color: var(--fin-color-primary);
+  font-weight: var(--fin-font-weight-medium);
+  text-decoration: underline;
+}

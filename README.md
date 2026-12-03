@@ -67,13 +67,14 @@ The development server runs on `http://localhost:5173`. Language resources are g
 index.html                       Landmarks, skip link, anti-flash theme script
 src/main.js                      i18n, mock API, session restore, interceptor, startApp
 src/config/app-config.js         appConfig: es-CO/COP, API base URL, mock scenarios
-src/router/routes.js             Hash routes (login public, home private)
+src/router/routes.js             Hash routes (login public; home, account-detail private)
 src/router/interceptor.js        Auth interceptor for Open Cells navigation
-src/pages/                       login, home and not-found pages
+src/pages/                       login, home (dashboard), account-detail and not-found pages
 src/components/cw-app-header/    Theme, language and session controls
-src/shared/                      CwPage, session, route access, i18n, theme, countdown, announcer
-src/data/                        HTTP client, auth manager, typed errors, data managers
-src/mocks/                       MSW handlers (health, auth), fixtures, scenarios (browser and Node)
+src/components/cw-transaction-detail/  Movement detail dialog (native <dialog>)
+src/shared/                      CwPage, session, selected account, route access, i18n, theme, announcer
+src/data/                        HTTP client, auth, accounts and transactions managers, typed errors
+src/mocks/                       MSW handlers (health, auth, accounts), fixtures, scenarios (browser and Node)
 src/locales/                     Application texts (es, en) under the `cw.*` namespace
 src/styles/                      Sass entry point using the --fin-* tokens
 scripts/build-locales.js         Merges app and fin-elements catalogs
@@ -114,7 +115,9 @@ Texts change with the language; money and dates always use `es-CO` / `COP` from 
 The app has no backend. MSW intercepts real browser requests under `/api/v1/`, so they are
 visible in the Network panel and the production demo works on GitHub Pages.
 
-- Scenarios: `default`, `slow`, `server-error`, `empty` and `fast-timers`.
+- Scenarios: `default`, `slow`, `server-error`, `empty` and `fast-timers`. `server-error` and
+  `empty` affect the accounts resources too: the dashboard shows the error with retry, or no
+  accounts and no movement list.
 - Activate one with `?mock=slow` (before the hash) or with `cw:mock` in local storage.
 - Default latency is 300 ms; unit tests set it to 0.
 - `fast-timers` shortens OTP, resend, block and session times for E2E: code 3 s, resend 2 s,
@@ -122,7 +125,11 @@ visible in the Network panel and the production demo works on GitHub Pages.
 - The service worker is generated in `public/mockServiceWorker.js`, copied from `msw`, and is
   registered with Vite's `BASE_URL` so it works under the Pages subpath.
 - Fixtures are deterministic and fictional. Account numbers start with `9999` and are not valid
-  for any real entity.
+  for any real entity. Movement dates are generated relative to today, so the lists always show
+  “Hoy” and “Ayer”.
+- Accounts endpoints: `GET /api/v1/accounts`, `GET /api/v1/accounts/:id` and
+  `GET /api/v1/accounts/:id/transactions?limit=n` (20 by default, 50 at most). All of them
+  answer 401 without a valid token and 404 `not-found` for an account of another person.
 - Unit tests run the same handlers in Node with `setupServer` from `src/mocks/node.js`.
 
 ## Demo credentials
@@ -162,6 +169,28 @@ destination is external or unknown. A person with a session who opens `login` is
 - The demo notice is controlled by `appConfig.demoMode` and can be disabled with
   `VITE_DEMO_MODE=false` at build time.
 
+## Accounts dashboard
+
+`home` (`#!/`) is the dashboard: the greeting, one `fin-account-card` per account with the number
+masked and the balance hidden, and the five most recent movements of the selected account.
+
+- Cards are selectable with the exclusivity controlled by the page: activating another card moves
+  the selection, activating or deselecting the selected one keeps it.
+- The selected account is published on the `ch-selected-account` channel (`{ accountId }`) and
+  restored on return; if the remembered id no longer exists, the first account is used.
+- Only the latest movements request may update the list, so switching accounts quickly never
+  shows a late response for the previous one. Leaving the page cancels both requests.
+- Sections have independent loading, empty and error states: a movements failure keeps the cards
+  and offers a retry for the movements only.
+- `Home` is still private, and `account-detail` (`#!/accounts/:accountId`) is private by default.
+  It reads the identifier from the route parameters, updates `document.title` with the account
+  name, publishes the account on `ch-selected-account` and has a dedicated not-found state.
+- Selecting a movement opens `cw-transaction-detail`: a native `<dialog>` with `showModal()`, so
+  the rest of the page is inert, focus is trapped and Escape closes it. Focus returns to the row
+  that opened it.
+- Managers keep an in-memory cache per resource that is dropped when the session ends; the
+  transfer flow invalidates it so the dashboard shows new balances.
+
 ## End-to-end tests (BDD)
 
 Cypress runs Gherkin features from `cypress/e2e/features/` against `vite preview`, with steps in
@@ -174,8 +203,11 @@ pnpm run e2e
 Covered scenarios: app startup, unknown route, language switch, theme switch, login with the
 demo code, wrong code and attempts, blocking, code expiry with resend, protected routes with
 return, sign out (including the back button and private DOM removal), session expiry, reload
-with a session, keyboard-only login, server errors, axe checks for `home` and both `login` phases
-in light/dark and Spanish/English, and no horizontal scroll at 320 px.
+with a session, keyboard-only login, server errors, and the dashboard: masked cards, revealing a
+balance, selection with its announcement, the movements link, the account detail, the movement
+dialog opened and closed with the keyboard, and the empty, error, loading and not-found states.
+Axe runs on `home`, the dashboard, the account detail and the dialog in light/dark and
+Spanish/English, and the dashboard is checked for no horizontal scroll at 320 px.
 
 ## Git workflow
 
