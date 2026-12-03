@@ -3,55 +3,65 @@
 ## 1. API simulada (transfers-api)
 
 - [ ] 1.1 Crear rama `feature/add-transfer-flow` desde `develop` (con `add-accounts-dashboard` integrado), los fixtures de beneficiarios ficticios (incluido uno bloqueado) y el handler `GET /api/v1/beneficiaries` protegido; verificar con pruebas unitarias en el simulador de Node del listado, del beneficiario bloqueado y de 401 sin token
-- [ ] 1.2 Implementar `POST /api/v1/transfers` con las reglas de negocio (`insufficient-funds`, `limit-exceeded` con `limit`, `invalid-amount`, `same-account`, `invalid-source`, `invalid-destination`); verificar con pruebas unitarias de cada código de error y de que `insufficient-funds` no revela el saldo
-- [ ] 1.3 Implementar la idempotencia (`Idempotency-Key`: misma clave y cuerpo → misma respuesta; cuerpo distinto → 409 `idempotency-conflict`; sin clave → 400); verificar con pruebas unitarias de reintento, conflicto y ausencia de clave
-- [ ] 1.4 Aplicar el efecto sobre saldos y movimientos en memoria (egreso en el origen, ingreso si el destino es propio, categoría `transfer`); verificar con pruebas unitarias de que `GET /accounts` y `GET /accounts/:id/transactions` reflejan la transferencia y de que `resetMockState()` la deshace
-- [ ] 1.5 Añadir los escenarios `transfer-lost-response`, `server-error` y `slow` a las transferencias; verificar con pruebas unitarias de que la primera solicitud falla por red pero se procesa, y de que el reintento con la misma clave devuelve el mismo resultado sin duplicar
-- [ ] 1.6 Implementar `beneficiaries-manager` y `transfers-manager` (objetos de dominio, `DataError` con `code` de negocio, clave de idempotencia, invalidación de cachés de cuentas y movimientos) y cabeceras personalizadas en `http-client`; verificar con pruebas unitarias de normalización, cabecera enviada e invalidación tras éxito
+- [x] 1.2 Implementar `POST /api/v1/transfers` con las reglas de negocio (`insufficient-funds`, `limit-exceeded` con `limit`, `invalid-amount`, `same-account`, `invalid-source`, `invalid-destination`); verificar con pruebas unitarias de cada código de error y de que `insufficient-funds` no revela el saldo
+- [x] 1.3 Implementar la idempotencia (`Idempotency-Key`: misma clave y cuerpo → misma respuesta; cuerpo distinto → 409 `idempotency-conflict`; sin clave → 400); verificar con pruebas unitarias de reintento, conflicto y ausencia de clave
+- [x] 1.4 Aplicar el efecto sobre saldos y movimientos en memoria (egreso en el origen, ingreso si el destino es propio, categoría `transfer`); verificar con pruebas unitarias de que `GET /accounts` y `GET /accounts/:id/transactions` reflejan la transferencia y de que `resetMockState()` la deshace
+- [x] 1.5 Añadir los escenarios `transfer-lost-response`, `server-error` y `slow` a las transferencias; verificar con pruebas unitarias de que la primera solicitud falla por red pero se procesa, y de que el reintento con la misma clave devuelve el mismo resultado sin duplicar
+- [x] 1.6 Implementar `beneficiaries-manager` y `transfers-manager` (objetos de dominio, `DataError` con `code` de negocio, clave de idempotencia, invalidación de cachés de cuentas y movimientos) y cabeceras personalizadas en `http-client`; verificar con pruebas unitarias de normalización, cabecera enviada e invalidación tras éxito
 
 ## 2. Guarda de salida y diálogo (leave-confirmation)
 
-- [ ] 2.1 Implementar `src/shared/leave-guard.js` (`setLeaveGuard`, `clearLeaveGuard`, `release`, `check`) y el aviso `beforeunload` activo solo con guarda; verificar con pruebas unitarias de guarda activa, sin datos, liberada y registro y retiro de `beforeunload`
-- [ ] 2.2 Integrar las guardas en el interceptor de `main.js` con la sesión como prioridad sobre ellas; verificar con pruebas unitarias de navegación cancelada con datos, permitida sin datos, y salida permitida y guarda descartada con la sesión terminada
-- [ ] 2.3 Implementar `cw-confirm-dialog` con `<dialog>` nativo, foco inicial en "Seguir aquí", Escape como seguir, evento de resultado y textos `cw.leave-confirm.*` en `es` y `en`; verificar con pruebas unitarias de apertura, foco inicial, cada acción y nombre accesible
-- [ ] 2.4 Implementar la reacción a `__oc_intercepted_navigation` como utilidad reutilizable (abrir el diálogo, liberar la guarda y navegar al destino original, o restaurar la URL si se sigue); verificar con pruebas unitarias de salir, seguir y restauración de la URL
+- [x] 2.1 Implementar `src/shared/leave-guard.js` (`setLeaveGuard`, `clearLeaveGuard`, `release`, `check`) y el aviso `beforeunload` activo solo con guarda; verificar con pruebas unitarias de guarda activa, sin datos, liberada y registro y retiro de `beforeunload`
+- [x] 2.2 Integrar las guardas en el interceptor de `main.js` con la sesión como prioridad sobre ellas; verificar con pruebas unitarias de navegación cancelada con datos, permitida sin datos, y salida permitida y guarda descartada con la sesión terminada
+- [x] 2.3 Implementar `cw-confirm-dialog` con `<dialog>` nativo, foco inicial en "Seguir aquí", Escape como seguir, evento de resultado y textos `cw.leave-confirm.*` en `es` y `en`; verificar con pruebas unitarias de apertura, foco inicial, cada acción y nombre accesible
+- [x] 2.4 Implementar la reacción a `__oc_intercepted_navigation` como utilidad reutilizable (abrir el diálogo, liberar la guarda y navegar al destino original, o restaurar la URL si se sigue); verificar con pruebas unitarias de salir, seguir y restauración de la URL
 
 ## 3. Lógica del flujo (transfer-flow)
 
-- [ ] 3.1 Implementar `transfer-flow.js` con los estados y las transiciones de los pasos 1 a 3, el estado `done` y el reinicio; verificar con pruebas unitarias de avanzar, volver conservando datos y la imposibilidad de saltar adelante
-- [ ] 3.2 Implementar las validaciones del paso 1 (origen, monto mínimo, saldo insuficiente sin cifras) y del paso 2 (destino requerido, concepto de 40 caracteres) con el primer campo inválido; verificar con pruebas unitarias de cada regla
-- [ ] 3.3 Implementar el envío (clave de idempotencia por intento, reutilización en reintentos y regeneración al cambiar datos, guarda contra doble envío) y el mapeo de errores de negocio a pasos (`insufficient-funds` y `limit-exceeded` → paso 1; `invalid-destination` y `same-account` → paso 2; red y servidor → paso 3); verificar con pruebas unitarias de doble activación, reintento con la misma clave, clave nueva tras editar y cada mapeo
-- [ ] 3.4 Registrar y liberar la guarda de salida según haya datos sin enviar y al completar o reiniciar; verificar con pruebas unitarias de los cuatro caminos (seguir, salir, completar, sesión terminada)
+- [x] 3.1 Implementar `transfer-flow.js` con los estados y las transiciones de los pasos 1 a 3, el estado `done` y el reinicio; verificar con pruebas unitarias de avanzar, volver conservando datos y la imposibilidad de saltar adelante
+- [x] 3.2 Implementar las validaciones del paso 1 (origen, monto mínimo, saldo insuficiente sin cifras) y del paso 2 (destino requerido, concepto de 40 caracteres) con el primer campo inválido; verificar con pruebas unitarias de cada regla
+- [x] 3.3 Implementar el envío (clave de idempotencia por intento, reutilización en reintentos y regeneración al cambiar datos, guarda contra doble envío) y el mapeo de errores de negocio a pasos (`insufficient-funds` y `limit-exceeded` → paso 1; `invalid-destination` y `same-account` → paso 2; red y servidor → paso 3); verificar con pruebas unitarias de doble activación, reintento con la misma clave, clave nueva tras editar y cada mapeo
+- [x] 3.4 Registrar y liberar la guarda de salida según haya datos sin enviar y al completar o reiniciar; verificar con pruebas unitarias de los cuatro caminos (seguir, salir, completar, sesión terminada)
 
 ## 4. Página de transferencia (interfaz)
 
-- [ ] 4.1 Crear la ruta privada `transfer` y `transfer-page.js` con el `h1`, el `fin-stepper`, la carga de cuentas y beneficiarios con sus estados de carga, error con reintento y sin cuentas elegibles; verificar con pruebas unitarias de cada estado y del título del documento
-- [ ] 4.2 Implementar el paso 1 (`fin-select` de origen con cuentas elegibles y número enmascarado, `fin-amount-input` en COP, preselección desde `ch-selected-account`, foco en el primer error); verificar con pruebas unitarias de opciones sin saldos, preselección válida e inválida y de errores con foco
-- [ ] 4.3 Implementar el paso 2 (`fin-select` con `optgroup` "Mis cuentas" sin el origen y "Beneficiarios", concepto con `fin-input`, botones "Atrás" y "Continuar"); verificar con pruebas unitarias de opciones, destino requerido y límite del concepto
-- [ ] 4.4 Implementar el paso 3 (resumen enmascarado sin saldos, "Atrás" y "Confirmar transferencia" con `loading`) y los errores de red y servidor con `fin-alert` y reintento; verificar con pruebas unitarias del resumen, del botón en carga y del error con reintento
-- [ ] 4.5 Implementar el resultado (alerta de éxito, comprobante, acciones, foco en el título, anuncio con `announcer` e invalidación de cachés) y "Hacer otra transferencia"; verificar con pruebas unitarias del comprobante, del foco y del reinicio
-- [ ] 4.6 Gestionar el foco y los anuncios al cambiar de paso y conectar el stepper (`fin-step-select` solo hacia pasos completados); verificar con pruebas unitarias de foco en el encabezado y de que no se salta adelante
-- [ ] 4.7 Mostrar `cw-confirm-dialog` al interceptarse una salida con datos y conectar la guarda; verificar con pruebas unitarias de salir y seguir con datos escritos
-- [ ] 4.8 Añadir el enlace "Hacer una transferencia" al dashboard y al detalle de cuenta; verificar con pruebas unitarias de ambos enlaces y de la preselección del origen
+- [x] 4.1 Crear la ruta privada `transfer` y `transfer-page.js` con el `h1`, el `fin-stepper`, la carga de cuentas y beneficiarios con sus estados de carga, error con reintento y sin cuentas elegibles; verificar con pruebas unitarias de cada estado y del título del documento
+- [x] 4.2 Implementar el paso 1 (`fin-select` de origen con cuentas elegibles y número enmascarado, `fin-amount-input` en COP, preselección desde `ch-selected-account`, foco en el primer error); verificar con pruebas unitarias de opciones sin saldos, preselección válida e inválida y de errores con foco
+- [x] 4.3 Implementar el paso 2 (`fin-select` con `optgroup` "Mis cuentas" sin el origen y "Beneficiarios", concepto con `fin-input`, botones "Atrás" y "Continuar"); verificar con pruebas unitarias de opciones, destino requerido y límite del concepto
+- [x] 4.4 Implementar el paso 3 (resumen enmascarado sin saldos, "Atrás" y "Confirmar transferencia" con `loading`) y los errores de red y servidor con `fin-alert` y reintento; verificar con pruebas unitarias del resumen, del botón en carga y del error con reintento
+- [x] 4.5 Implementar el resultado (alerta de éxito, comprobante, acciones, foco en el título, anuncio con `announcer` e invalidación de cachés) y "Hacer otra transferencia"; verificar con pruebas unitarias del comprobante, del foco y del reinicio
+- [x] 4.6 Gestionar el foco y los anuncios al cambiar de paso y conectar el stepper (`fin-step-select` solo hacia pasos completados); verificar con pruebas unitarias de foco en el encabezado y de que no se salta adelante
+- [x] 4.7 Mostrar `cw-confirm-dialog` al interceptarse una salida con datos y conectar la guarda; verificar con pruebas unitarias de salir y seguir con datos escritos
+- [x] 4.8 Añadir el enlace "Hacer una transferencia" al dashboard y al detalle de cuenta; verificar con pruebas unitarias de ambos enlaces y de la preselección del origen
 
 ## 5. Textos y estilos
 
-- [ ] 5.1 Añadir las claves `cw.transfer.*` en `es.json` y `en.json` (títulos, etiquetas, errores, comprobante, anuncios); verificar con la prueba de paridad en verde y una prueba de render del flujo en inglés
-- [ ] 5.2 Estilos con Sass y tokens (una columna, resumen compacto del stepper en móvil, comprobante legible, sin desplazamiento horizontal en 320 px, foco visible, ambos temas); verificar con las pruebas E2E de ancho móvil y contraste (grupo 6)
+- [x] 5.1 Añadir las claves `cw.transfer.*` en `es.json` y `en.json` (títulos, etiquetas, errores, comprobante, anuncios); verificar con la prueba de paridad en verde y una prueba de render del flujo en inglés
+- [x] 5.2 Estilos con Sass y tokens (una columna, resumen compacto del stepper en móvil, comprobante legible, sin desplazamiento horizontal en 320 px, foco visible, ambos temas); verificar con las pruebas E2E de ancho móvil y contraste (grupo 6)
 
 ## 6. Escenarios BDD (Cypress)
 
-- [ ] 6.1 Escribir `transfer.feature` con los escenarios de transferencia exitosa a un beneficiario con reflejo en el dashboard (saldo y primer movimiento) y de validaciones del paso 1 (monto vacío, saldo insuficiente, origen vacío) con sus steps; verificar que pasan en `pnpm run e2e`
-- [ ] 6.2 Añadir los escenarios de volver conservando datos, límite por transferencia y beneficiario bloqueado con regreso al paso 2; verificar que pasan
-- [ ] 6.3 Añadir los escenarios de doble clic con una sola transferencia y de reintento tras respuesta perdida (`?mock=transfer-lost-response`) sin duplicado; verificar que pasan y que comprueban un único movimiento
-- [ ] 6.4 Añadir los escenarios de salida confirmada y cancelada (enlace y botón atrás, con la URL restaurada) y de sesión vencida sin diálogo; verificar que pasan y decidir con ellos si el parche de `history.replaceState` es necesario
-- [ ] 6.5 Añadir el escenario de recorrido solo con teclado y las verificaciones axe de cada paso, del resultado y del diálogo en tema claro y oscuro, en español e inglés, y 320 px sin desplazamiento horizontal; verificar que pasan sin violaciones serias o críticas
+- [x] 6.1 Escribir `transfer.feature` con los escenarios de transferencia exitosa a un beneficiario con reflejo en el dashboard (saldo y primer movimiento) y de validaciones del paso 1 (monto vacío, saldo insuficiente, origen vacío) con sus steps; verificar que pasan en `pnpm run e2e`
+- [x] 6.2 Añadir los escenarios de volver conservando datos, límite por transferencia y beneficiario bloqueado con regreso al paso 2; verificar que pasan
+- [x] 6.3 Añadir los escenarios de doble clic con una sola transferencia y de reintento tras respuesta perdida (`?mock=transfer-lost-response`) sin duplicado; verificar que pasan y que comprueban un único movimiento
+- [x] 6.4 Añadir los escenarios de salida confirmada y cancelada (enlace y botón atrás, con la URL restaurada) y de sesión vencida sin diálogo; verificar que pasan y decidir con ellos si el parche de `history.replaceState` es necesario
+- [x] 6.5 Añadir el escenario de recorrido solo con teclado y las verificaciones axe de cada paso, del resultado y del diálogo en tema claro y oscuro, en español e inglés, y 320 px sin desplazamiento horizontal; verificar que pasan sin violaciones serias o críticas
 
 ## 7. Integración
 
-- [ ] 7.1 Actualizar `README.md` (flujo de transferencia, beneficiarios y reglas de demostración, escenarios de simulación, guarda de salida); verificar siguiendo el README en un checkout limpio
+- [x] 7.1 Actualizar `README.md` (flujo de transferencia, beneficiarios y reglas de demostración, escenarios de simulación, guarda de salida); verificar siguiendo el README en un checkout limpio
 - [ ] 7.2 Verificación manual con un lector de pantalla (VoiceOver o NVDA) y en móvil del flujo completo, incluidos el stepper, los errores, el diálogo de salida y el comprobante; registrar el resultado en el PR y verificar que no queda ningún caso abierto o que se documenta como limitación
-- [ ] 7.3 Verificación final: ejecutar `pnpm run lint`, `pnpm run format:check`, `pnpm test`, `pnpm run build` y `pnpm run e2e`; verificar que todo termina en verde localmente y en GitHub Actions
+- [x] 7.3 Verificación final: ejecutar `pnpm run lint`, `pnpm run format:check`, `pnpm test`, `pnpm run build` y `pnpm run e2e`; verificar que todo termina en verde localmente y en GitHub Actions
+
+## Known limitations
+
+- [ ] 1.1 La rama `feature/add-transfer-flow` se crea desde `feature/add-accounts-dashboard` en
+  lugar de `develop`, porque el dashboard aún no está fusionado; se rebasa sobre `develop` cuando
+  su PR se integre.
+- [ ] 7.2 Verificación manual con un lector de pantalla (VoiceOver o NVDA) y en móvil del flujo
+  completo, el stepper, los errores, el diálogo y el comprobante: no se pudo hacer en este
+  entorno (no hay lector de pantalla ni dispositivo). Queda registrado aquí y en el PR.
+- [x] 7.3 Verificación final en GitHub Actions: en verde, con el PR abierto.
 
 ## Workflow follow-up
 

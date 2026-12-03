@@ -293,7 +293,10 @@ export class AccountDetailPage extends CwPage {
         @fin-retry=${() => this.retryTransactions()}
       ></fin-transaction-list>
 
-      <a class="back" href="#!/">${msg('cw.account-detail.back')}</a>
+      <div class="links">
+        <a class="transfer-link" href="#!/transfer">${msg('cw.accounts.transfer')}</a>
+        <a class="back" href="#!/">${msg('cw.account-detail.back')}</a>
+      </div>
     `;
   }
 

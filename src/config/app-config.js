@@ -15,7 +15,14 @@ export const appConfig = Object.freeze({
   demoMode: import.meta.env?.VITE_DEMO_MODE !== 'false',
   mock: Object.freeze({
     defaultScenario: 'default',
-    scenarios: ['default', 'slow', 'server-error', 'empty', 'fast-timers'],
+    scenarios: [
+      'default',
+      'slow',
+      'server-error',
+      'empty',
+      'fast-timers',
+      'transfer-lost-response',
+    ],
     latencyMs: 300,
   }),
 });

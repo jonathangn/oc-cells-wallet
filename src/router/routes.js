@@ -20,6 +20,11 @@ export const routes = [
     ),
   },
   {
+    name: 'transfer',
+    path: '/transfer',
+    action: createRouteAction('transfer', () => import('../pages/transfer/transfer-page.js')),
+  },
+  {
     name: 'not-found',
     path: '/not-found',
     notFound: true,

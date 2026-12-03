@@ -8,6 +8,7 @@ import { createAuthInterceptor } from './router/interceptor.js';
 import { routes } from './router/routes.js';
 import { announce } from './shared/announcer.js';
 import { initI18n, msg } from './shared/i18n.js';
+import { check as checkLeaveGuard } from './shared/leave-guard.js';
 import { publishPreferences } from './shared/preferences.js';
 import { isValidRedirect, privatePatterns } from './shared/route-access.js';
 import { end, getAccessToken, isValid, onEnd, restore, wasExpired } from './shared/session.js';
@@ -112,6 +113,7 @@ async function bootstrap() {
     appConfig,
     interceptor: createAuthInterceptor({
       session: { isValid, wasExpired },
+      leaveGuard: { check: checkLeaveGuard },
     }),
     viewLimit: 1,
   });

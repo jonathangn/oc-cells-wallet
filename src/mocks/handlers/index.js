@@ -8,6 +8,7 @@ import {
   verifyOtpResolver,
 } from './auth.js';
 import { healthResolver } from './health.js';
+import { createTransferResolver, listBeneficiariesResolver } from './transfers.js';
 
 export const handlers = [
   http.get('*/api/v1/health', healthResolver),
@@ -19,4 +20,6 @@ export const handlers = [
   http.get('*/api/v1/accounts', listAccountsResolver),
   http.get('*/api/v1/accounts/:id', getAccountResolver),
   http.get('*/api/v1/accounts/:id/transactions', listTransactionsResolver),
+  http.get('*/api/v1/beneficiaries', listBeneficiariesResolver),
+  http.post('*/api/v1/transfers', createTransferResolver),
 ];
