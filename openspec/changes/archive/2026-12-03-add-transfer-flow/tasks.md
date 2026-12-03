@@ -65,6 +65,14 @@ Notas, no tareas: no deben contarse como trabajo pendiente. La única tarea abie
   porque aún no estaba fusionada, y el trabajo en sí (beneficiarios, el bloqueado, 401 sin
   token) está implementado y probado. Ambas ramas están ya en `develop`.
 
+## Estado al archivar (2026-12-03)
+
+- Integrado en `develop` con el PR jonathangn/oc-cells-wallet#5 (`90d8ade`). El CI pasó en el último commit del PR (ejecución 46981594137).
+- Verificación local sobre `develop` (`14fc795`) en verde: `pnpm run lint`, `pnpm run format:check`, `pnpm test` (317 pruebas en 37 archivos), `pnpm run build`, `pnpm run e2e` (71 escenarios) y `openspec validate --all --strict`.
+- La verificación previa al archivo encontró que la auditoría axe no congelaba las transiciones dentro de los shadow roots (fallaba con el sistema en tema oscuro) y faltaban escenarios. Se corrigió con el PR jonathangn/oc-cells-wallet#6 (`14fc795`, CI en verde en la ejecución 47200727474): congelación en todos los shadow roots, también los que se renderizan después, tema inicial fijo en `visit()` y escenarios que arrancan en oscuro y cambian a claro.
+- El PR #6 añadió los escenarios que la decisión 9 prometía: botón atrás con y sin datos pendientes, recarga sin datos persistidos (comparación estructural del almacenamiento) y "Volver conservando datos". La prueba del botón atrás demostró que el parche de `replaceState` en `leave-confirmation.js` no hacía falta y se eliminó; la decisión 9 recoge el resultado. `transfer.feature` tiene 21 escenarios.
+- 7.2 sigue pendiente como limitación conocida: falta la revisión manual con lector de pantalla y en móvil real.
+
 ## Workflow follow-up
 
 - Resumir lo entregado y las pruebas que lo cubren antes de archivar el cambio.

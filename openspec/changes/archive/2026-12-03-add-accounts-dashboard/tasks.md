@@ -61,6 +61,14 @@ Notas, no tareas: no deben contarse como trabajo pendiente. La única tarea abie
   el diálogo queda abierta como limitación conocida. Todo lo automatizable —unitarias, E2E,
   axe en ambos temas y 320 px— sí se ejecuta.
 
+## Estado al archivar (2026-12-03)
+
+- Integrado en `develop` con el PR jonathangn/oc-cells-wallet#4 (`9186c0b`). El CI pasó en el último commit del PR (ejecución 46980893200).
+- Verificación local sobre `develop` (`14fc795`) en verde: `pnpm run lint`, `pnpm run format:check`, `pnpm test` (317 pruebas en 37 archivos), `pnpm run build`, `pnpm run e2e` (71 escenarios) y `openspec validate --all --strict`.
+- La verificación previa al archivo encontró que la auditoría axe no congelaba las transiciones dentro de los shadow roots (fallaba con el sistema en tema oscuro) y faltaban escenarios. Se corrigió con el PR jonathangn/oc-cells-wallet#6 (`14fc795`, CI en verde en la ejecución 47200727474): congelación en todos los shadow roots, también los que se renderizan después, tema inicial fijo en `visit()` y escenarios que arrancan en oscuro y cambian a claro.
+- `accounts.feature` tiene 18 escenarios, entre ellos uno de dashboard que arranca en oscuro y cambia a claro.
+- 8.2 sigue pendiente como limitación conocida: falta la revisión manual con lector de pantalla y en móvil real.
+
 ## Workflow follow-up
 
 - Resumir lo entregado y las pruebas que lo cubren antes de archivar el cambio.
