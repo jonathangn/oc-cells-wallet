@@ -32,5 +32,17 @@ export function visit(path = '/', { authenticated = false, theme = 'light' } = {
       }
     },
   });
-  cy.get('#app-content > [state="active"]').should('exist');
+
+  // Startup waits on the mock service worker, the locale bundle and the router, and
+  // under a full suite run that is occasionally slower than the default 4 s. When it
+  // does not arrive, report what the app logged: console.error is stubbed, so
+  // without this the failure says only that no page appeared.
+  cy.document({ timeout: 10000 }).should((doc) => {
+    const active = doc.getElementById('app-content')?.querySelector('[state="active"]');
+    if (!active) {
+      const reported = doc.defaultView?.__consoleErrors ?? [];
+      const detail = reported.length ? ` Reported: ${reported.join(' | ')}` : '';
+      throw new Error(`The app did not activate a page.${detail}`);
+    }
+  });
 }
