@@ -216,8 +216,10 @@ receipt.
 - The receipt shows the reference, the amount, the date and the masked parties, focuses its
   title, announces it and invalidates the accounts and movements caches, so the dashboard shows
   the new balance and the movement on return.
-- While a draft exists the exit guard is active: navigating away (including the back button)
-  opens `cw-confirm-dialog`, and closing or reloading the tab triggers the browser's own warning.
+- While a draft exists the exit guard is active: navigating away, by link or with the browser's
+  back button, opens `cw-confirm-dialog`, and closing or reloading the tab triggers the browser's
+  own warning. Cancelling the navigation also cancels the hash change, so the URL needs no patch,
+  and a reload starts from an empty form because the draft is never stored.
 - The draft never touches storage and is not logged; signing out clears it with the page.
 
 The transfer simulator applies realistic rules: minimum 1 000 COP, 5 000 000 COP per transfer,
@@ -242,10 +244,18 @@ balance, selection with its announcement, the movements link, the account detail
 dialog opened and closed with the keyboard, the empty, error, loading and not-found states, and
 the transfer flow: a successful transfer reflected in the dashboard, an own-account transfer, the
 step 1 validations, insufficient funds, the limit, the blocked beneficiary, the double click, a
-retry after a lost response, a server error, confirmed and cancelled exits and a keyboard-only
-run.
-Axe runs on `home`, the dashboard, the account detail and the dialog in light/dark and
-Spanish/English, and the dashboard is checked for no horizontal scroll at 320 px.
+retry after a lost response, a server error, confirmed and cancelled exits, the browser's back
+button with and without a draft, a reload that leaves no draft, going back a step with the data
+kept, and a keyboard-only run.
+Axe runs on `home`, the dashboard, the account detail, the movement dialog, the transfer flow and
+the exit dialog in light/dark and Spanish/English, and the dashboard is checked for no horizontal
+scroll at 320 px.
+
+`visit()` pins the starting theme as well as the language. Without that, the suite followed the
+machine's `prefers-color-scheme`: on a dark desktop every scenario started dark, a switch to light
+only exercised a dark→light transition, and axe could read a color mid-transition. The audit
+freezes transitions in the document **and every open shadow root** before switching the theme and
+before measuring, so the colors it reads are always the final ones.
 
 ## Git workflow
 

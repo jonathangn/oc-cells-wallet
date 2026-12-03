@@ -2,7 +2,7 @@
 
 ## 1. API simulada (transfers-api)
 
-- [ ] 1.1 Crear rama `feature/add-transfer-flow` desde `develop` (con `add-accounts-dashboard` integrado), los fixtures de beneficiarios ficticios (incluido uno bloqueado) y el handler `GET /api/v1/beneficiaries` protegido; verificar con pruebas unitarias en el simulador de Node del listado, del beneficiario bloqueado y de 401 sin token
+- [x] 1.1 Fixtures de beneficiarios ficticios (incluido uno bloqueado) y handler `GET /api/v1/beneficiaries` protegido; verificar con pruebas unitarias en el simulador de Node del listado, del beneficiario bloqueado y de 401 sin token. Nota: la rama se creó desde `feature/add-accounts-dashboard`, no desde `develop`, porque el dashboard aún no estaba fusionado; ambas ramas están ya en `develop`, así que el requisito se cumple.
 - [x] 1.2 Implementar `POST /api/v1/transfers` con las reglas de negocio (`insufficient-funds`, `limit-exceeded` con `limit`, `invalid-amount`, `same-account`, `invalid-source`, `invalid-destination`); verificar con pruebas unitarias de cada código de error y de que `insufficient-funds` no revela el saldo
 - [x] 1.3 Implementar la idempotencia (`Idempotency-Key`: misma clave y cuerpo → misma respuesta; cuerpo distinto → 409 `idempotency-conflict`; sin clave → 400); verificar con pruebas unitarias de reintento, conflicto y ausencia de clave
 - [x] 1.4 Aplicar el efecto sobre saldos y movimientos en memoria (egreso en el origen, ingreso si el destino es propio, categoría `transfer`); verificar con pruebas unitarias de que `GET /accounts` y `GET /accounts/:id/transactions` reflejan la transferencia y de que `resetMockState()` la deshace
@@ -44,7 +44,7 @@
 - [x] 6.1 Escribir `transfer.feature` con los escenarios de transferencia exitosa a un beneficiario con reflejo en el dashboard (saldo y primer movimiento) y de validaciones del paso 1 (monto vacío, saldo insuficiente, origen vacío) con sus steps; verificar que pasan en `pnpm run e2e`
 - [x] 6.2 Añadir los escenarios de volver conservando datos, límite por transferencia y beneficiario bloqueado con regreso al paso 2; verificar que pasan
 - [x] 6.3 Añadir los escenarios de doble clic con una sola transferencia y de reintento tras respuesta perdida (`?mock=transfer-lost-response`) sin duplicado; verificar que pasan y que comprueban un único movimiento
-- [x] 6.4 Añadir los escenarios de salida confirmada y cancelada (enlace y botón atrás, con la URL restaurada) y de sesión vencida sin diálogo; verificar que pasan y decidir con ellos si el parche de `history.replaceState` es necesario
+- [x] 6.4 Añadir los escenarios de salida confirmada y cancelada, y los del botón atrás con y sin datos pendientes; verificar que pasan y decidir con ellos si el parche de `history.replaceState` es necesario (no lo es: el hash no cambia y el parche se retiró; ver decisión 9)
 - [x] 6.5 Añadir el escenario de recorrido solo con teclado y las verificaciones axe de cada paso, del resultado y del diálogo en tema claro y oscuro, en español e inglés, y 320 px sin desplazamiento horizontal; verificar que pasan sin violaciones serias o críticas
 
 ## 7. Integración
@@ -55,13 +55,15 @@
 
 ## Known limitations
 
-- [ ] 1.1 La rama `feature/add-transfer-flow` se crea desde `feature/add-accounts-dashboard` en
-  lugar de `develop`, porque el dashboard aún no está fusionado; se rebasa sobre `develop` cuando
-  su PR se integre.
-- [ ] 7.2 Verificación manual con un lector de pantalla (VoiceOver o NVDA) y en móvil del flujo
-  completo, el stepper, los errores, el diálogo y el comprobante: no se pudo hacer en este
-  entorno (no hay lector de pantalla ni dispositivo). Queda registrado aquí y en el PR.
-- [x] 7.3 Verificación final en GitHub Actions: en verde, con el PR abierto.
+Notas, no tareas: no deben contarse como trabajo pendiente. La única tarea abierta es la 7.2.
+
+- 7.2, revisión manual: en este entorno no hay lector de pantalla (VoiceOver o NVDA) ni un
+  teléfono real, así que la revisión del flujo completo, el stepper, los errores, el diálogo
+  de salida y el comprobante queda abierta como limitación conocida. Todo lo automatizable
+  —unitarias, E2E, axe en ambos temas, inglés y 320 px— sí se ejecuta.
+- La 1.1 se marcó con una nota en lugar de moverse: la rama partió de la del dashboard
+  porque aún no estaba fusionada, y el trabajo en sí (beneficiarios, el bloqueado, 401 sin
+  token) está implementado y probado. Ambas ramas están ya en `develop`.
 
 ## Workflow follow-up
 

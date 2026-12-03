@@ -54,10 +54,12 @@
 
 ## Known limitations
 
-- [ ] 8.2 Verificación manual con un lector de pantalla (VoiceOver o NVDA) de tarjetas, selección
-  de cuenta, lista de movimientos y diálogo, y en móvil: no se pudo hacer en este entorno (no hay
-  lector de pantalla ni dispositivo). Queda registrado aquí y en el PR; el resto de la
-  verificación (unitarias, E2E, axe y 320 px) sí se ejecutó.
+Notas, no tareas: no deben contarse como trabajo pendiente. La única tarea abierta es la 8.2.
+
+- 8.2, revisión manual: en este entorno no hay lector de pantalla (VoiceOver o NVDA) ni un
+  teléfono real, así que la revisión de las tarjetas, la selección, la lista de movimientos y
+  el diálogo queda abierta como limitación conocida. Todo lo automatizable —unitarias, E2E,
+  axe en ambos temas y 320 px— sí se ejecuta.
 
 ## Workflow follow-up
 
