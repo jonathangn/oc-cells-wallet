@@ -8,11 +8,19 @@
  * That is a real behaviour, but it is not what these scenarios are about, and it
  * made the same specs pass at midday and fail at night.
  *
+ * The starting point is always a fresh document. A `cy.visit` whose URL differs only
+ * in the hash does not reload, so `onBeforeLoad` never runs and the seeded theme and
+ * session are silently ignored. The blank page in between forces a real load.
+ *
  * @param {string} [path]
  * @param {{authenticated?: boolean, theme?: 'light'|'dark'|'system'}} [options]
  * @returns {void}
  */
 export function visit(path = '/', { authenticated = false, theme = 'light' } = {}) {
+  // A blank page first makes every visit a real load, even when only the hash
+  // differs from the previous URL, so `onBeforeLoad` always runs.
+  cy.visit('about:blank');
+
   cy.visit(path, {
     onBeforeLoad(win) {
       win.localStorage.clear();

@@ -388,6 +388,21 @@ Then('la URL sigue siendo la de la transferencia', () => {
   cy.location('hash').should('eq', '#!/transfer');
 });
 
+When('guardo el almacenamiento actual', () => {
+  cy.window().then((win) => {
+    /**
+     * @param {Storage} storage
+     * @returns {Record<string, string>}
+     */
+    const dump = (storage) =>
+      Object.fromEntries(Object.keys(storage).map((key) => [key, storage.getItem(key)]));
+    // An alias, not a window property: the reload below is a new document.
+    cy.wrap({ local: dump(win.localStorage), session: dump(win.sessionStorage) }).as(
+      'storageBefore',
+    );
+  });
+});
+
 Then('el formulario está vacío y no queda ningún dato escrito', () => {
   expectStepperCurrent(0);
   transferPage()
@@ -402,10 +417,26 @@ Then('el formulario está vacío y no queda ningún dato escrito', () => {
     .should(($select) => {
       expect($select[0].value).to.eq('');
     });
-  // The draft never reaches storage: nothing from the form may be persisted.
-  cy.window().then((win) => {
-    const stored = JSON.stringify({ ...win.localStorage, ...win.sessionStorage });
-    expect(stored).not.to.contain('a-001');
-    expect(stored).not.to.contain('100000');
+
+  // Structural, not a search for the typed values: the draft must leave storage
+  // exactly as it was. Comparing snapshots also covers keys added later (a
+  // persisted selection, for instance) and cannot false-fail on a timestamp that
+  // happens to contain the amount.
+  cy.get('@storageBefore').then((before) => {
+    cy.window().then((win) => {
+      /**
+       * @param {Storage} storage
+       * @returns {Record<string, string>}
+       */
+      const dump = (storage) =>
+        Object.fromEntries(Object.keys(storage).map((key) => [key, storage.getItem(key)]));
+      expect({ local: dump(win.localStorage), session: dump(win.sessionStorage) }).to.deep.eq(
+        before,
+      );
+    });
   });
+});
+
+Given('que abro la transferencia con el tema oscuro', () => {
+  visit('/#!/transfer', { authenticated: true, theme: 'dark' });
 });

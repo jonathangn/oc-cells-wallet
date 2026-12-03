@@ -110,6 +110,7 @@ Característica: Transferir dinero
 
   Escenario: Datos sensibles al recargar
     Cuando abro la página de transferencia
+    Y guardo el almacenamiento actual
     Y completo el origen y el monto
     Y recargo la página
     Entonces el formulario está vacío y no queda ningún dato escrito
@@ -126,6 +127,14 @@ Característica: Transferir dinero
     Y activo el tema claro
     Entonces la página no tiene violaciones graves de accesibilidad
     Cuando activo el tema oscuro
+    Entonces la página no tiene violaciones graves de accesibilidad
+
+  Escenario: Transferencia que arranca en oscuro y cambia a claro
+    Dado que abro la transferencia con el tema oscuro
+    Y completo el origen y el monto
+    Y el tema aplicado es oscuro
+    Cuando activo el tema claro
+    Y el tema aplicado es claro
     Entonces la página no tiene violaciones graves de accesibilidad
 
   Escenario: Diálogo de salida accesible

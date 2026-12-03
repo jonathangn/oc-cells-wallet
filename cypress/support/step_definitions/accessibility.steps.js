@@ -1,4 +1,4 @@
-import { Then, When } from '@badeball/cypress-cucumber-preprocessor';
+import { Given, Then, When } from '@badeball/cypress-cucumber-preprocessor';
 import { visit } from '../visit.js';
 
 function themeSelect() {
@@ -102,3 +102,23 @@ Then('no hay desplazamiento horizontal', () => {
     expect(doc.documentElement.scrollWidth).to.be.at.most(320);
   });
 });
+
+Given('que abro la aplicación con el tema oscuro', () => {
+  visit('/', { authenticated: true, theme: 'dark' });
+});
+
+/**
+ * Reads the theme actually applied to the document. Literal sentences rather than
+ * `{string}`, because these carry no quotes, and registered once: the preprocessor
+ * matches regardless of the keyword, so registering them per keyword resolves to
+ * several definitions.
+ *
+ * @param {string} theme
+ * @returns {void}
+ */
+function appliedTheme(theme) {
+  cy.get('html').should('have.attr', 'data-fin-theme', theme);
+}
+
+Then('el tema aplicado es oscuro', () => appliedTheme('dark'));
+Then('el tema aplicado es claro', () => appliedTheme('light'));
