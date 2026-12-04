@@ -1,8 +1,16 @@
 import { ElementController } from '@open-cells/element-controller';
+import { navigate } from '@open-cells/core';
+import 'fin-elements/fin-button';
 import 'fin-elements/fin-select';
-import { LitElement, css, html } from 'lit';
-import { announce } from '../../shared/a11y.js';
+import { LitElement, css, html, nothing } from 'lit';
+import { authManager } from '../../data/auth-manager.js';
+import { announce } from '../../shared/announcer.js';
 import { LANGUAGES, getLanguage, msg, setLanguage } from '../../shared/i18n.js';
+import {
+  end as endSession,
+  SESSION_CHANNEL,
+  subscribe as subscribeSession,
+} from '../../shared/session.js';
 import { PREFERENCES_CHANNEL, THEMES, getTheme, setTheme } from '../../shared/theme.js';
 
 /**
@@ -12,6 +20,7 @@ export class CwAppHeader extends LitElement {
   static properties = {
     theme: { state: true },
     language: { state: true },
+    sessionState: { state: true },
   };
 
   static styles = css`
@@ -46,7 +55,21 @@ export class CwAppHeader extends LitElement {
     .controls {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: var(--fin-spacing-sm);
+    }
+
+    .session {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--fin-spacing-sm);
+    }
+
+    .user {
+      color: var(--fin-color-text);
+      font-size: var(--fin-font-size-sm);
+      font-weight: var(--fin-font-weight-medium);
     }
 
     fin-select {
@@ -67,6 +90,9 @@ export class CwAppHeader extends LitElement {
     this.elementController = new ElementController(this);
     this.theme = getTheme();
     this.language = getLanguage();
+    this.navigate = navigate;
+    this.sessionState = { authenticated: false, user: null, expiresAt: null };
+    this.__unsubscribeSession = null;
     this.__onLocaleStatusChange = () => {
       this.language = getLanguage();
       this.theme = getTheme();
@@ -85,6 +111,10 @@ export class CwAppHeader extends LitElement {
     this.elementController.subscribe(PREFERENCES_CHANNEL, (preferences) =>
       this.onPreferences(preferences),
     );
+    this.__unsubscribeSession = subscribeSession((state) => {
+      this.sessionState = state;
+      this.elementController.publish(SESSION_CHANNEL, state);
+    });
   }
 
   /**
@@ -95,6 +125,7 @@ export class CwAppHeader extends LitElement {
   disconnectedCallback() {
     window.removeEventListener('app-localize-status-change', this.__onLocaleStatusChange);
     this.elementController.unsubscribe(PREFERENCES_CHANNEL);
+    this.__unsubscribeSession?.();
     super.disconnectedCallback();
   }
 
@@ -149,6 +180,18 @@ export class CwAppHeader extends LitElement {
   }
 
   /**
+   * Ends the session locally, announces it and returns to login.
+   *
+   * @returns {void}
+   */
+  handleLogout() {
+    void authManager.logout();
+    endSession('logout');
+    announce(msg('cw.session.logout-done'));
+    this.navigate('login');
+  }
+
+  /**
    * Renders the app name and both preference controls.
    *
    * @returns {import('lit').TemplateResult}
@@ -170,6 +213,18 @@ export class CwAppHeader extends LitElement {
             value=${this.language}
             @fin-input=${this.handleLanguageChange}
           ></fin-select>
+          ${
+            this.sessionState.authenticated
+              ? html`
+                  <div class="session">
+                    <span class="user">${this.sessionState.user?.name}</span>
+                    <fin-button variant="ghost" @click=${this.handleLogout}>
+                      ${msg('cw.session.logout')}
+                    </fin-button>
+                  </div>
+                `
+              : nothing
+          }
         </div>
       </header>
     `;

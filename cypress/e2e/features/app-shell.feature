@@ -2,7 +2,7 @@
 Característica: Estructura de la aplicación
 
   Antecedentes:
-    Dado que la aplicación está servida
+    Dado que la aplicación está servida con una sesión
 
   Escenario: La aplicación arranca
     Cuando visito la ruta raíz

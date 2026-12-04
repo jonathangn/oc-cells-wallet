@@ -1,12 +1,17 @@
 import 'fin-elements/tokens.css';
 import 'fin-elements/open-cells';
-import { startApp } from '@open-cells/core';
+import { navigate, startApp } from '@open-cells/core';
 import './components/cw-app-header/cw-app-header.js';
 import { appConfig } from './config/app-config.js';
+import { setAuthHooks } from './data/http-client.js';
+import { createAuthInterceptor } from './router/interceptor.js';
 import { routes } from './router/routes.js';
-import { announce } from './shared/a11y.js';
+import { announce } from './shared/announcer.js';
 import { initI18n, msg } from './shared/i18n.js';
+import { check as checkLeaveGuard } from './shared/leave-guard.js';
 import { publishPreferences } from './shared/preferences.js';
+import { isValidRedirect, privatePatterns } from './shared/route-access.js';
+import { end, getAccessToken, isValid, onEnd, restore, wasExpired } from './shared/session.js';
 import { initTheme } from './shared/theme.js';
 import './styles/main.scss';
 
@@ -39,6 +44,39 @@ function setupSkipLink() {
   });
 }
 
+/**
+ * Returns the internal path of the current hash route.
+ *
+ * @returns {string}
+ */
+function currentPath() {
+  const hash = globalThis.location?.hash ?? '';
+  const path = hash.replace(/^#!?/, '');
+  return path.startsWith('/') ? path : '/';
+}
+
+/**
+ * Redirects to login when the session expires while the app is open.
+ *
+ * @returns {void}
+ */
+function handleSessionExpiry() {
+  onEnd((_state, reason) => {
+    if (reason !== 'expired') {
+      return;
+    }
+    const path = currentPath();
+    if (path.startsWith('/login')) {
+      return;
+    }
+    const params = { expired: '1' };
+    if (isValidRedirect(path, privatePatterns(routes))) {
+      params.redirect = path;
+    }
+    navigate('login', params);
+  });
+}
+
 async function bootstrap() {
   setupSkipLink();
   initTheme();
@@ -63,7 +101,23 @@ async function bootstrap() {
   }
 
   document.getElementById('app-loading')?.remove();
-  startApp({ mainNode: 'app-content', routes, appConfig });
+  restore();
+  setAuthHooks({
+    getToken: getAccessToken,
+    onUnauthorized: () => end('expired'),
+  });
+
+  startApp({
+    mainNode: 'app-content',
+    routes,
+    appConfig,
+    interceptor: createAuthInterceptor({
+      session: { isValid, wasExpired },
+      leaveGuard: { check: checkLeaveGuard },
+    }),
+    viewLimit: 1,
+  });
+  handleSessionExpiry();
   publishPreferences();
 }
 

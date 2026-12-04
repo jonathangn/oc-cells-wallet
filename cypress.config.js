@@ -12,6 +12,12 @@ export default defineConfig({
     supportFile: 'cypress/support/e2e.js',
     async setupNodeEvents(on, config) {
       await addCucumberPreprocessorPlugin(on, config);
+      on('task', {
+        log(message) {
+          console.log(message);
+          return null;
+        },
+      });
       on(
         'file:preprocessor',
         createBundler({

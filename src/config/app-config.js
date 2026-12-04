@@ -12,9 +12,17 @@ export const appConfig = Object.freeze({
   locale: 'es-CO',
   currency: 'COP',
   apiBaseUrl: joinBase(baseUrl, '/api/v1'),
+  demoMode: import.meta.env?.VITE_DEMO_MODE !== 'false',
   mock: Object.freeze({
     defaultScenario: 'default',
-    scenarios: ['default', 'slow', 'server-error', 'empty'],
+    scenarios: [
+      'default',
+      'slow',
+      'server-error',
+      'empty',
+      'fast-timers',
+      'transfer-lost-response',
+    ],
     latencyMs: 300,
   }),
 });

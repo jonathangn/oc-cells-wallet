@@ -10,11 +10,11 @@ function languageSelect() {
 }
 
 When('visito una ruta inexistente', () => {
-  visit('/#!/no-existe');
+  visit('/#!/no-existe', { authenticated: true });
 });
 
 Then('veo el título de inicio', () => {
-  cy.get('home-page', { timeout: 10000 }).shadow().find('h1').should('contain.text', 'Inicio');
+  cy.get('home-page', { timeout: 10000 }).shadow().find('h1').should('contain.text', 'Mis cuentas');
 });
 
 Then('la consola no tiene errores', () => {
@@ -41,7 +41,7 @@ Then('el documento está en inglés', () => {
 });
 
 Then('el título de inicio está en inglés', () => {
-  cy.get('home-page').shadow().find('h1').should('contain.text', 'Home');
+  cy.get('home-page').shadow().find('h1').should('contain.text', 'My accounts');
 });
 
 When('cambio el tema a oscuro', () => {

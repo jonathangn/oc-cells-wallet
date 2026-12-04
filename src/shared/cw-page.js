@@ -25,10 +25,31 @@ export class CwPage extends LitElement {
     super();
     this.pageController = new PageController(this);
     this.isActivePage = false;
+    this._params = {};
     this.__onLocaleStatusChange = () => {
       this.requestUpdate();
       this.syncTitle();
     };
+  }
+
+  /**
+   * Route parameters assigned by Open Cells before the page is selected. The
+   * property must exist for the framework to write it, and reading it triggers a
+   * render when the route changes without leaving the page.
+   *
+   * @returns {Record<string, string>}
+   */
+  get params() {
+    return this._params;
+  }
+
+  /**
+   * @param {Record<string, string>} params
+   * @returns {void}
+   */
+  set params(params) {
+    this._params = params ?? {};
+    this.requestUpdate();
   }
 
   /**
