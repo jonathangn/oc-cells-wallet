@@ -14,12 +14,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout cells-wallet
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: cells-wallet
 
       - name: Checkout fin-elements
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ${{ github.repository_owner }}/oc-fin-elements
           # Test against the same Gitflow branch of the library as this PR targets.
@@ -27,12 +27,12 @@ jobs:
           path: fin-elements
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
           version: 12.18.0
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: cells-wallet/.nvmrc
           cache: pnpm
@@ -41,7 +41,7 @@ jobs:
             fin-elements/pnpm-lock.yaml
 
       - name: Cache Cypress binary
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/Cypress
           key: cypress-${{ runner.os }}-${{ hashFiles('cells-wallet/pnpm-lock.yaml') }}
