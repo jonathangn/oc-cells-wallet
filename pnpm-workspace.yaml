@@ -7,3 +7,9 @@ minimumReleaseAgeExclude:
   - cypress@16.5.0
   - eslint-plugin-jsdoc@65.6.3
   - globals@17.15.0
+overrides:
+  # Dev-only security fixes (GHSA-qxr8-q827-836c, GHSA-c859-jr93-m5j4,
+  # GHSA-g3hv-75wg-m249): mocha and the Cucumber preprocessor still ask for
+  # glob 13 and minimatch 10, which have no patched release.
+  'glob@13': ^14.0.6
+  'minimatch@10': ^11.0.8
