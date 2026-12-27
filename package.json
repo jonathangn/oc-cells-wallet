@@ -4,6 +4,7 @@
   "description": "Open source personal-finance SPA built with Open Cells and Lit 3",
   "type": "module",
   "private": true,
+  "license": "MIT",
   "engines": {
     "node": ">=24.0.0"
   },
