@@ -299,3 +299,7 @@ can't reach `localhost`. Offline use is out of scope.
 
 Lint, formatting, unit tests, E2E tests and the build pass locally and in GitHub Actions, and
 every spec scenario is covered by a test.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
