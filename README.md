@@ -285,6 +285,16 @@ installing this app.
 2. Open **Settings → Pages** and set **Source** to **GitHub Actions**.
 3. Protect `main` and `develop`, since CI runs on pull requests into both.
 
+## Installing the demo as an app
+
+The live demo at `https://jonathangn.github.io/oc-cells-wallet/` can be installed as a web app:
+
+- **Chrome on Android:** open the demo, open the browser menu and choose **Install app**.
+- **Safari on iOS:** open the demo, tap **Share** and choose **Add to Home Screen**.
+
+The local preview (`http://localhost:4173/`) can also be installed from desktop Chrome; a phone
+can't reach `localhost`. Offline use is out of scope.
+
 ## Definition of done
 
 Lint, formatting, unit tests, E2E tests and the build pass locally and in GitHub Actions, and
