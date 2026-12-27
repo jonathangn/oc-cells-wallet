@@ -6,7 +6,7 @@ Open source personal-finance SPA built with [Open Cells](https://github.com/open
 primitives and keeps application-specific components under the `cw-` prefix.
 
 The app is a public portfolio project: it behaves like a small banking app (OTP login,
-accounts, movements, transfers in later changes) while demonstrating accessible, tested,
+accounts, movements and transfers) while demonstrating accessible, tested,
 spec-driven front-end work.
 
 ## Prerequisites
