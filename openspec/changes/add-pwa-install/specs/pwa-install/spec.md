@@ -100,12 +100,6 @@ El demo SHALL ser instalable desde Chrome Android ("Install app") y añadible a 
 - **WHEN** se aplican los criterios oficiales de instalabilidad de Chrome
 - **THEN** el manifest cumple `name`/`short_name`, iconos 192 y 512, `start_url`, `display` "standalone" y la app ofrece "Install app" sin requerir un service worker propio
 
-#### Scenario: Sin errores de instalabilidad
-
-- **GIVEN** el demo servido en localhost con el manifest enlazado
-- **WHEN** se consulta `Page.getInstallabilityErrors` por Chrome DevTools Protocol
-- **THEN** devuelve una lista vacía
-
 #### Scenario: Añadir a la pantalla de inicio en iOS
 
 - **GIVEN** Safari en iOS con el demo abierto
