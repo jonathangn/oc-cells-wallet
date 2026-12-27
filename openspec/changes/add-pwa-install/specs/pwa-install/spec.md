@@ -28,8 +28,8 @@ El manifest SHALL declarar `id`, `start_url` y `scope` como `"./"`, y cada `icon
 #### Scenario: Build con subruta
 
 - **GIVEN** un build con `VITE_BASE=/oc-cells-wallet/`
-- **WHEN** se sirve `dist/` bajo `/oc-cells-wallet/`
-- **THEN** `/oc-cells-wallet/manifest.webmanifest` y los iconos declarados responden 200
+- **WHEN** se sirve `dist/` bajo `/oc-cells-wallet/` en `127.0.0.1` y se solicitan el manifest y cada icono declarado
+- **THEN** `/oc-cells-wallet/manifest.webmanifest` responde 200 y cada icono declarado en el manifest responde 200
 
 ### Requirement: Colores del manifest
 
@@ -99,6 +99,12 @@ El demo SHALL ser instalable desde Chrome Android ("Install app") y añadible a 
 - **GIVEN** el demo servido en HTTPS o en localhost
 - **WHEN** se aplican los criterios oficiales de instalabilidad de Chrome
 - **THEN** el manifest cumple `name`/`short_name`, iconos 192 y 512, `start_url`, `display` "standalone" y la app ofrece "Install app" sin requerir un service worker propio
+
+#### Scenario: Sin errores de instalabilidad
+
+- **GIVEN** el demo servido en localhost con el manifest enlazado
+- **WHEN** se consulta `Page.getInstallabilityErrors` por Chrome DevTools Protocol
+- **THEN** devuelve una lista vacía
 
 #### Scenario: Añadir a la pantalla de inicio en iOS
 
