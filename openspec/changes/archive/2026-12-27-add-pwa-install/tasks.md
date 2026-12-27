@@ -13,6 +13,14 @@
 
 - [x] 2.1 Verificación final: ejecutar `openspec validate --all --strict`, `XDG_RUNTIME_DIR="$PWD/.tmp-run" pnpm run lint`, `XDG_RUNTIME_DIR="$PWD/.tmp-run" pnpm run format:check`, `XDG_RUNTIME_DIR="$PWD/.tmp-run" pnpm test`, `XDG_RUNTIME_DIR="$PWD/.tmp-run" pnpm run build` y E2E (en 4173 o en 4174 si está ocupado) en verde; comprobar el build con `VITE_BASE=/oc-cells-wallet/` servido realmente bajo `/oc-cells-wallet/` en `127.0.0.1` (manifest y cada icono responden 200); verificar una vez a mano la instalabilidad con Chromium completo en modo headless nuevo y perfil persistente (`chromium.launchPersistentContext(<directorio temporal>, { channel: 'chromium' })` de Playwright de fin-elements y `chromium-1254` local, contra el build servido bajo `/oc-cells-wallet/`), esperando `{"installabilityErrors":[]}` en la app y `["no-manifest"]` en una página de control sin manifest, sin commitear el script; confirmar que `public/mockServiceWorker.js` sigue siendo el único service worker y que `package.json`/`pnpm-lock.yaml` no tienen dependencias nuevas.
 
+## Estado al archivar (2026-12-27)
+
+- Integrado en `develop` con el PR jonathangn/oc-cells-wallet#10 (`b8ba947`). El CI pasó en el último commit del PR (`86f837d`, ejecución 52066893610).
+- Publicado en `main` con el PR de release jonathangn/oc-cells-wallet#12. El despliegue de GitHub Pages pasó (ejecución 52071815612) y `https://jonathangn.github.io/oc-cells-wallet/manifest.webmanifest` responde 200.
+- Verificación local en verde: `pnpm run lint`, `pnpm run format:check`, `pnpm test` (323 pruebas en 38 archivos), `pnpm run build`, `pnpm run e2e` (72 escenarios) y `openspec validate --all --strict`.
+- La revisión encontró que el paso de Cypress con `Page.getInstallabilityErrors` no podía fallar: el protocolo de automatización de Cypress apunta a la página del runner, y Electron y el headless shell de Playwright devuelven `[]` aunque no haya manifest. Se eliminó el paso y la instalabilidad se comprobó una vez a mano con Chromium completo y perfil persistente: `[]` en la app y `no-manifest` en una página de control.
+- Queda como limitación conocida la prueba de "Install app" / "Add to Home Screen" en un móvil real contra la demo publicada; no hay prueba automatizada de instalabilidad en CI.
+
 ## Workflow follow-up
 
 - Aplicar en la rama `feature/add-pwa-install` con Conventional Commits, un commit por tarea y sin trailers; no empujar ni abrir PR hasta que la persona lo indique.
