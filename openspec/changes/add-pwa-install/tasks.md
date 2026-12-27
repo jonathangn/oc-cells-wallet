@@ -11,7 +11,7 @@
 
 ## 2. Integración
 
-- [ ] 2.1 Verificación final: ejecutar `openspec validate --all --strict`, `XDG_RUNTIME_DIR="$PWD/.tmp-run" pnpm run lint`, `XDG_RUNTIME_DIR="$PWD/.tmp-run" pnpm run format:check`, `XDG_RUNTIME_DIR="$PWD/.tmp-run" pnpm test`, `XDG_RUNTIME_DIR="$PWD/.tmp-run" pnpm run build` y E2E (en 4173 o en 4174 si está ocupado) en verde; comprobar el build con `VITE_BASE=/oc-cells-wallet/` servido realmente bajo `/oc-cells-wallet/` en `127.0.0.1` (manifest y cada icono responden 200) y, si la consulta `Page.getInstallabilityErrors` no funciona desde Cypress en el navegador de CI, ejecutarla una vez con un script temporal de Playwright (fin-elements + `chromium-1254`) sin commitearlo; confirmar que `public/mockServiceWorker.js` sigue siendo el único service worker y que `package.json`/`pnpm-lock.yaml` no tienen dependencias nuevas.
+- [x] 2.1 Verificación final: ejecutar `openspec validate --all --strict`, `XDG_RUNTIME_DIR="$PWD/.tmp-run" pnpm run lint`, `XDG_RUNTIME_DIR="$PWD/.tmp-run" pnpm run format:check`, `XDG_RUNTIME_DIR="$PWD/.tmp-run" pnpm test`, `XDG_RUNTIME_DIR="$PWD/.tmp-run" pnpm run build` y E2E (en 4173 o en 4174 si está ocupado) en verde; comprobar el build con `VITE_BASE=/oc-cells-wallet/` servido realmente bajo `/oc-cells-wallet/` en `127.0.0.1` (manifest y cada icono responden 200) y, si la consulta `Page.getInstallabilityErrors` no funciona desde Cypress en el navegador de CI, ejecutarla una vez con un script temporal de Playwright (fin-elements + `chromium-1254`) sin commitearlo; confirmar que `public/mockServiceWorker.js` sigue siendo el único service worker y que `package.json`/`pnpm-lock.yaml` no tienen dependencias nuevas.
 
 ## Workflow follow-up
 
