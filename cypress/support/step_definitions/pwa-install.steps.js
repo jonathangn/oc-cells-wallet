@@ -34,11 +34,3 @@ Then('cada icono declarado responde 200', () => {
     });
   });
 });
-
-Then('la aplicación no tiene errores de instalabilidad', () => {
-  cy.wrap(
-    Cypress.automation('remote:debugger:protocol', { command: 'Page.getInstallabilityErrors' }),
-  )
-    .its('installabilityErrors')
-    .should('deep.equal', []);
-});

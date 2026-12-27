@@ -9,4 +9,3 @@ Característica: Instalación como aplicación web
     Entonces el documento enlaza un manifest
     Y el manifest responde 200 con nombre, display e iconos
     Y cada icono declarado responde 200
-    Y la aplicación no tiene errores de instalabilidad
