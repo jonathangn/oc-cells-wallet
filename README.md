@@ -292,8 +292,8 @@ The live demo at `https://jonathangn.github.io/oc-cells-wallet/` can be installe
 - **Chrome on Android:** open the demo, open the browser menu and choose **Install app**.
 - **Safari on iOS:** open the demo, tap **Share** and choose **Add to Home Screen**.
 
-It also works locally with the preview (`http://localhost:4173/`, or port 4174 if that one is
-taken): both Chrome and Safari treat `localhost` as a secure origin. Offline use is out of scope.
+The local preview (`http://localhost:4173/`) can also be installed from desktop Chrome; a phone
+can't reach `localhost`. Offline use is out of scope.
 
 ## Definition of done
 
